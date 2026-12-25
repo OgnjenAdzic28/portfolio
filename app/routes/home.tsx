@@ -183,7 +183,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             deals offline to skip our fee. We shut it down.
           </p>
           <p className="reveal" style={revealStyle(4)}>
-            In November 2026 I started over. This time, shipowners pay per ship
+            In November 2026, I started over. This time, shipowners pay per ship
             and suppliers join for free. Within three weeks, a shipowner sent me
             a few invoices and ArchiStella flagged about $5,000 in overcharges.
             Now they want to check the whole year.
@@ -200,6 +200,22 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             .
           </p>
           <p className="reveal" style={revealStyle(6)}>
+            Between the two versions of ArchiStella, I co-founded{" "}
+            <ProductMention
+              icon="/pingless-icon.svg"
+              label="Pingless"
+              product="pingless"
+            />
+            , a web agency, and{" "}
+            <ProductMention
+              href="https://www.pennyone.app"
+              icon="/pennyone-icon.svg"
+              label="PennyOne"
+              product="pennyone"
+            />
+            , an email and scheduling assistant.
+          </p>
+          <p className="reveal" style={revealStyle(7)}>
             I also built{" "}
             <ProductMention
               href="https://github.com/OgnjenAdzic28/hush"
@@ -222,22 +238,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               product="doorman"
             />{" "}
             to stop their windows from stealing focus while I type.
-          </p>
-          <p className="reveal" style={revealStyle(7)}>
-            Before that I co-founded{" "}
-            <ProductMention
-              icon="/pingless-icon.svg"
-              label="Pingless"
-              product="pingless"
-            />
-            , a web agency, and{" "}
-            <ProductMention
-              href="https://www.pennyone.app"
-              icon="/pennyone-icon.svg"
-              label="PennyOne"
-              product="pennyone"
-            />
-            , an email and scheduling assistant.
           </p>
           <p className="reveal" style={revealStyle(8)}>
             I&apos;m on{" "}
