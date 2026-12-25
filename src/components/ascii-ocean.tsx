@@ -5,7 +5,10 @@ type Grid = {
   rows: number;
 };
 
+type Ripple = { x: number; y: number; start: number; strength: number };
+
 type Pointer = {
+  ripples: Ripple[];
   /** Pointer position across the canvas, 0 to 1 on each axis. */
   x: number;
   y: number;
@@ -41,7 +44,6 @@ type AsciiCanvasOptions = {
 // Cells are drawn in alpha buckets so each frame sets fillStyle and
 // globalAlpha a couple of dozen times instead of once per character.
 const ALPHA_STEPS = 14;
-const FRAME_INTERVAL = 1000 / 30;
 
 type Bucket = { x: number[]; y: number[]; ch: string[] };
 
@@ -100,9 +102,15 @@ function AsciiCanvas({
     let width = 0;
     let height = 0;
     let palette = readPalette(canvas);
-    const pointerState: Pointer = { energy: 0, inside: false, x: 0.5, y: 0.5 };
+    const pointerState: Pointer = {
+      energy: 0,
+      inside: false,
+      x: 0.5,
+      y: 0.5,
+      ripples: [],
+    };
     let frame = 0;
-    let lastFrame = 0;
+    let lastTime = 0;
     let visible = false;
     const start = performance.now();
 
@@ -120,16 +128,21 @@ function AsciiCanvas({
     };
 
     const draw = (time: number) => {
+      if (!width || !height) return;
+
       for (const bucket of buckets) {
         bucket.x.length = 0;
         bucket.y.length = 0;
         bucket.ch.length = 0;
       }
 
-      // Movement energy fades over about a second after the pointer stops.
-      pointerState.energy *= 0.93;
-      const pointer =
-        pointerState.inside || pointerState.energy > 0.01 ? pointerState : null;
+      const { ripples } = pointerState;
+      while (ripples.length && time - ripples[0].start > 2) ripples.shift();
+      pointerState.energy *= Math.exp(-2.5 * Math.max(0, time - lastTime));
+      lastTime = time;
+      const active =
+        pointerState.inside || pointerState.energy > 0.01 || ripples.length > 0;
+      const pointer = active && !reducedMotion.matches ? pointerState : null;
       render(grid, time, put, pointer);
 
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -164,11 +177,6 @@ function AsciiCanvas({
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
 
-      if (now - lastFrame < FRAME_INTERVAL) {
-        return;
-      }
-
-      lastFrame = now;
       draw((now - start) / 1000);
     };
 
@@ -207,6 +215,7 @@ function AsciiCanvas({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!visible || reducedMotion.matches) return;
       const rect = canvas.getBoundingClientRect();
 
       const inside =
@@ -231,6 +240,25 @@ function AsciiCanvas({
         pointerState.energy = Math.min(1, pointerState.energy + travel / 160);
       }
 
+      // Entering the canvas alone should not make a splash.
+      if (render === renderSea) {
+        const { ripples, energy } = pointerState;
+        const last = ripples.at(-1);
+        const now = (performance.now() - start) / 1000;
+        const tap = event.type === "pointerdown";
+        const moved =
+          pointerState.inside &&
+          energy > 0.06 &&
+          (!last ||
+            (now - last.start > 0.22 &&
+              Math.hypot((x - last.x) * width, (y - last.y) * height) > 28));
+        if (tap || moved) {
+          const strength = tap ? 0.48 : 0.09 + energy * 0.09;
+          if (ripples.length >= 3) ripples.shift();
+          ripples.push({ x, y, start: now, strength });
+        }
+      }
+
       pointerState.x = x;
       pointerState.y = y;
       pointerState.inside = true;
@@ -242,6 +270,10 @@ function AsciiCanvas({
 
     const onPointerLeave = () => {
       pointerState.inside = false;
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") onPointerLeave();
     };
 
     const resizeObserver = new ResizeObserver(resize);
@@ -260,6 +292,9 @@ function AsciiCanvas({
     reducedMotion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerMove, { passive: true });
+    window.addEventListener("pointercancel", onPointerLeave);
+    window.addEventListener("pointerup", onPointerUp);
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
     void document.fonts.ready.then(resize);
 
@@ -272,6 +307,9 @@ function AsciiCanvas({
       reducedMotion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerMove);
+      window.removeEventListener("pointercancel", onPointerLeave);
+      window.removeEventListener("pointerup", onPointerUp);
       document.documentElement.removeEventListener(
         "pointerleave",
         onPointerLeave,
@@ -282,252 +320,130 @@ function AsciiCanvas({
   return <canvas aria-hidden="true" className={className} ref={canvasRef} />;
 }
 
-// The sea is a field of wave lines in perspective: short, faint chop near
-// the horizon and long, bright swells up front, each nearer line hiding the
-// ones behind it. Every line mixes waves travelling in both directions, so
-// crests swell and sink in place the way water bobs, instead of one fixed
-// profile sliding sideways like scrolling terrain.
-type SeaLayer = {
-  alpha: number;
-  amplitude: number;
-  base: number;
-  speed: number;
-  steepness: number;
-  wavelength: number;
-};
+// Sample a single surface at increasing distances. The shorter waves run
+// more slowly than the swell (deep-water dispersion, omega² = g k).
+const waves = [
+  { length: 58, height: 1.48, direction: 0.84 },
+  { length: 39, height: 0.82, direction: -0.64 },
+  { length: 24, height: 0.43, direction: 0.92 },
+  { length: 13, height: 0.17, direction: -0.73 },
+  { length: 7, height: 0.09, direction: 0.86 },
+].map(({ length, height, direction }) => {
+  const k = (2 * Math.PI) / length;
+  return {
+    height,
+    kx: k * direction,
+    kz: k * Math.sqrt(1 - direction ** 2),
+    omega: Math.sqrt(12 * k),
+  };
+});
 
-const seaLayerCount = 9;
-const seaLayers: SeaLayer[] = Array.from(
-  { length: seaLayerCount },
-  (_, index) => {
-    const depth = index / (seaLayerCount - 1);
-
-    return {
-      alpha: 0.24 + 0.62 * depth,
-      amplitude: 0.4 + 2.4 * Math.pow(depth, 1.5),
-      base: 0.1 + 0.8 * Math.pow(depth, 1.35),
-      speed: 1.6 + 4.4 * depth,
-      steepness: 0.35 + 0.45 * depth,
-      wavelength: 14 + 46 * depth,
-    };
-  },
-);
-
-// Per line: a main wave, a slightly shorter one running the other way (the
-// pair makes crests rise and fall in place), and a long slow swell.
-const swellComponents = [
-  { phase: 0, share: 0.55, speed: 1, stretch: 1 },
-  { phase: 1.1, share: 0.32, speed: -0.85, stretch: 0.77 },
-  { phase: 2.3, share: 0.13, speed: 0.45, stretch: 2.6 },
+const freighter = [
+  "     |>",
+  "    _|_",
+  "  _[:::]_",
+  "   | : | [#][#][#]    /",
+  " __|___|_[#][#][#][#]/",
+  "  \\_________________/",
 ];
 
-let seaCells: {
-  alpha: Float32Array;
-  char: string[];
-  glint: Uint8Array;
-} | null = null;
-let surface = new Float32Array(0);
-let glintCenter = 0.62;
-
-function gerstnerSurface(
-  layer: SeaLayer,
-  index: number,
-  cols: number,
-  time: number,
-) {
-  if (surface.length !== cols + 2) {
-    surface = new Float32Array(cols + 2);
-  }
-
-  surface.fill(Number.NEGATIVE_INFINITY);
-
-  // Each water particle moves in a circle; sampling particles densely and
-  // keeping the highest one per column traces the visible surface.
-  for (let u = -layer.wavelength; u < cols + layer.wavelength; u += 0.25) {
-    let x = u;
-    let height = 0;
-
-    for (const component of swellComponents) {
-      const k = (Math.PI * 2) / (layer.wavelength * component.stretch);
-      const theta =
-        k * (u - layer.speed * component.speed * time) +
-        component.phase +
-        index * 1.9;
-      x -= ((layer.steepness * component.share) / k) * Math.sin(theta);
-      height += component.share * Math.cos(theta);
-    }
-
-    const col = Math.round(x) + 1;
-
-    if (col >= 0 && col < surface.length && height > surface[col]) {
-      surface[col] = height;
-    }
-  }
-
-  for (let col = 1; col < surface.length; col += 1) {
-    if (surface[col] === Number.NEGATIVE_INFINITY) {
-      surface[col] = surface[col - 1];
-    }
-  }
-
-  return surface;
-}
-
 const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
-  const size = cols * rows;
+  if (cols < 1 || rows < 1) return;
+  const layers = Math.max(1, Math.round(rows * 0.49));
+  const horizon = Math.max(5.9, rows * 0.25);
+  const shipX = Math.min(cols * 0.64, cols - 16) + Math.sin(time * 0.12) * 1.5;
+  const scale = Math.min(1, cols / 105);
+  const light = shipX + Math.sin(time * 0.35) * 1.5;
+  const front = new Float32Array(cols).fill(rows + 1);
+  const surface = new Float32Array(cols + 2);
 
-  if (!seaCells || seaCells.char.length !== size) {
-    seaCells = {
-      alpha: new Float32Array(size),
-      char: new Array<string>(size),
-      glint: new Uint8Array(size),
-    };
-  }
-
-  const cells = seaCells;
-  cells.alpha.fill(0);
-  cells.char.fill(" ");
-  cells.glint.fill(0);
-
-  const set = (
-    col: number,
-    row: number,
-    char: string,
-    alpha: number,
-    glint = 0,
-  ) => {
-    if (row < 0 || row >= rows || col < 0 || col >= cols) {
-      return;
-    }
-
-    const index = row * cols + col;
-    cells.char[index] = char;
-    cells.alpha[index] = alpha;
-    cells.glint[index] = glint;
-  };
-
-  // The reflected light path eases toward the pointer, like a low sun
-  // following you along the shore.
-  glintCenter += ((pointer?.x ?? 0.62) - glintCenter) * 0.03;
-  const pointerCol = pointer ? pointer.x * cols : 0;
-  const pointerRow = pointer ? pointer.y * rows : 0;
-  const ys = new Float32Array(cols + 2);
-
-  seaLayers.forEach((layer, index) => {
-    const heights = gerstnerSurface(layer, index, cols, time);
-    const baseRow = rows * layer.base;
-    const glintWidth = 0.03 + 0.012 * index;
-
-    for (let col = 0; col < cols + 2; col += 1) {
-      let y = baseRow - heights[col] * layer.amplitude;
-
-      // Moving the pointer through the water sends ripples out from it,
-      // strongest on the swell nearest the pointer.
-      if (pointer && pointer.energy > 0.01) {
-        const distance = Math.abs(col - 1 - pointerCol);
-        const nearness = Math.exp(-(((baseRow - pointerRow) / 5) ** 2));
-        y -=
-          pointer.energy *
-          nearness *
-          2.2 *
-          Math.exp(-distance / 14) *
-          Math.cos(distance * 0.5 - time * 9);
+  // Near crests hide the water behind them. Keep fractional rows all the way
+  // to the canvas so that even a sub-cell swell can lift the waterline.
+  for (let layer = layers; layer >= 0; layer--) {
+    const depth = layer / layers;
+    const projection = 0.23 + 0.77 * depth;
+    const base = horizon + rows * 0.69 * depth ** 1.45;
+    const z = 30 / projection;
+    const amplitude = (projection * rows) / 28;
+    const alpha = 0.37 + depth * 0.5;
+    for (let col = -1; col <= cols; col++) {
+      const x = (col - cols / 2) / (projection * (0.65 + 0.35 * scale));
+      let height = 0;
+      for (const wave of waves) {
+        const phase = x * wave.kx + z * wave.kz - time * wave.omega;
+        const h = Math.cos(phase);
+        // The second harmonic sharpens crests and rounds out troughs.
+        height += wave.height * (h + 0.15 * (2 * h * h - 1));
       }
 
-      ys[col] = y;
-    }
-
-    for (let col = 0; col < cols; col += 1) {
-      const y = ys[col + 1];
-      const row = Math.floor(y);
-      const slope = (ys[col + 2] - ys[col]) / 2;
-      const crest = (heights[col + 1] + 1) / 2;
-      const whitecap = crest > 0.9 && layer.steepness > 0.55;
-
-      // The water body: brightest just under the surface and on the face
-      // turned to the light, with streaks that travel with the swell.
-      for (let below = row + 1; below < rows; below += 1) {
-        const depth = below - y;
-        const facing = clamp01(0.55 + slope * 0.5);
-        const shade =
-          (0.35 + 0.65 * facing) *
-          Math.exp(-depth / (0.9 + layer.amplitude * 0.45));
-        const streak = Math.sin(
-          (col - time * layer.speed * 0.6) * 0.33 +
-            below * 2.1 +
-            Math.sin(col * 0.06 + below) * 1.6,
-        );
-        const char =
-          shade > 0.5
-            ? streak > 0.15
-              ? "~"
-              : "-"
-            : shade > 0.28
-              ? streak > 0.35
-                ? "-"
-                : "."
-              : shade > 0.12 && streak > 0.65
-                ? "."
-                : " ";
-        set(
-          col,
-          below,
-          char,
-          char === " " ? 0 : layer.alpha * (0.2 + 0.55 * shade),
-        );
-      }
-
-      // Steep faces get a joined edge so the crest line never breaks up.
-      const left = ys[col];
-      const right = ys[col + 2];
-
-      if (Math.abs(right - left) > 1.6) {
-        const from = Math.ceil(Math.min(left, right, y));
-        const to = Math.floor(Math.max(left, right, y));
-
-        for (let fill = from; fill < to; fill += 1) {
-          if (fill !== row) {
-            set(col, fill, right < left ? "/" : "\\", layer.alpha * 0.85);
+      let y = base - amplitude * height;
+      if (pointer?.ripples.length) {
+        for (const ripple of pointer.ripples) {
+          const age = Math.max(0, time - ripple.start);
+          const dx = col - ripple.x * cols;
+          if (Math.abs(dx) > age * 15 + 12) continue;
+          const dy = (base - ripple.y * rows) * 3;
+          const radius = Math.sqrt(dx * dx + dy * dy);
+          const distance = radius - age * 15;
+          if (Math.abs(distance) < 12) {
+            y -=
+              ripple.strength *
+              Math.exp(-age * 2.15 - distance ** 2 / 44) *
+              Math.cos(distance * 0.56);
           }
         }
       }
+      surface[col + 1] = y;
+    }
 
-      const offset = (col / cols - glintCenter) / glintWidth;
-      const glintPath = Math.exp(-offset * offset);
-      const sparkle = hash(
-        col,
-        index,
-        Math.floor(time * 4 + hash(col, index) * 4),
-      );
-      const lit = index > 0 && glintPath > 0.3 && sparkle > 0.35;
-      const char = whitecap ? "~" : y - row < 0.55 ? "-" : "_";
+    for (let col = 0; col < cols; col++) {
+      const y = surface[col + 1];
+      const gap = front[col] - y;
+      if (gap < 0.62) continue;
+      front[col] = y;
+      const slope = (surface[col + 2] - surface[col]) / 2;
+      const crest = clamp01((base - y) / amplitude * 0.55);
+      const offset = (col - light) / (4 + depth * cols * 0.13);
+      const reflection = Math.exp(-offset * offset);
+      const glitter = Math.sin(time * 3 + col * 1.17 + layer * 4 + y * 2);
+      const chop = Math.sin(col * 0.44 + z * 1.7 - time * 1.4 + y);
+      const lit = reflection * (0.46 + 0.42 * glitter) + crest * 0.4;
+      let glyph = chop < -0.47 ? "." : "-";
+      if (crest > 0.68) glyph = "~";
+      if (Math.abs(slope) > 0.48) glyph = slope > 0 ? "\\" : "/";
+      const opacity = alpha * (0.78 + slope * 0.52 + chop * 0.18) + lit * 0.55;
+      if (layer === 0 && cols >= 34 && Math.abs(col - shipX) < 9) continue;
+      put(col, y, lit > 1.13 ? "*" : glyph, opacity, lit > 0.6);
 
-      set(
-        col,
-        row,
-        lit && sparkle > 0.94 ? "*" : char,
-        whitecap || lit ? 0.75 + 0.25 * glintPath : layer.alpha,
-        whitecap || lit ? 1 : 0,
-      );
-
-      // Spray lifts off the tallest crests.
-      if (whitecap && hash(col, index, Math.floor(time * 3)) > 0.45) {
-        set(col, row - 1, hash(col, row) > 0.5 ? "." : "'", 0.65, 1);
+      // Short broken strokes catch the light on the face of each swell.
+      if (gap > 1.55) {
+        const fleck = Math.sin(col * 0.51 - time * 1.5 + y * 2.6);
+        put(col, y + 0.78, fleck > 0.24 ? "-" : ".", opacity * 0.52, lit > 0.68);
+        if (gap > 2.5 && fleck > 0.25) {
+          put(col, y + 1.68, lit > 0.64 ? "~" : ".", opacity * 0.36);
+        }
       }
     }
-  });
-
-  for (let index = 0; index < size; index += 1) {
-    if (cells.alpha[index] > 0) {
-      put(
-        index % cols,
-        Math.floor(index / cols),
-        cells.char[index],
-        cells.alpha[index],
-        cells.glint[index] === 1,
-      );
-    }
   }
+
+  // Follow the water under the bow and stern without pitching on every ripple.
+  if (cols < 34) return;
+  const sample = (x: number) => {
+    const i = Math.floor(x) + 1;
+    return surface[i] + (surface[i + 1] - surface[i]) * fract(x);
+  };
+  const stern = sample(shipX - 5);
+  const bow = sample(shipX + 5);
+  const waterline = (stern + bow) / 2 + Math.sin(time * 1.2) * 0.13;
+  const pitch = (bow - stern) / 19;
+  freighter.forEach((line, row) => {
+    for (let i = 0; i < line.length; i++) {
+      const dx = i - 11;
+      const y = waterline + (row - 5) * 0.86 + pitch * dx - 0.46;
+      const lit = row === 0 || line[i] === "#" || row === 5;
+      put(shipX + dx, y, line[i], 0.9, lit);
+    }
+  });
 };
 
 const renderSeabed: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
@@ -642,7 +558,7 @@ const renderSeabed: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
               ? "/"
               : "\\";
       put(
-        col + Math.round(bend),
+        col + bend,
         base - segment,
         char,
         (0.62 - (segment / stalkHeight) * 0.3) * (0.7 + hash(col, 9) * 0.3),
@@ -680,8 +596,8 @@ const renderSeabed: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
 
     const progress = fract(cycle);
     const sourceCol = Math.floor(hash(index, round, 14) * cols);
-    const col = Math.round(sourceCol + Math.sin(progress * 11 + index) * 1.1);
-    const row = Math.round(sandTops[sourceCol] - 1 - progress * (rows + 1));
+    const col = sourceCol + Math.sin(progress * 11 + index) * 1.1;
+    const row = sandTops[sourceCol] - 1 - progress * (rows + 1);
     const char = progress < 0.25 ? "." : progress < 0.6 ? "o" : "O";
 
     if (row >= 0 && col >= 0 && col < cols) {

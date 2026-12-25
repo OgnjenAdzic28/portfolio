@@ -21,7 +21,7 @@ import appStylesUrl from "./app.css?url";
 const siteUrl = "https://ognjenadzic.com";
 const siteName = "Ognjen Adzic";
 const description =
-  "Ognjen Adzic builds tools for AI agents. Right now that's Invokeable, Hush, and Doorman. Before that he co-founded Pingless, PennyOne, and ArchiStella.";
+  "Ognjen Adzic is the founder of ArchiStella, software for fleet purchasing from the first request at sea to the final invoice. He also built Hush, Invokeable and Doorman.";
 const appStylesHref = appStylesUrl.replace(/\?t=\d+$/, "");
 const documentInit =
   "try{var s=localStorage.getItem('ognjen-theme');var t=s==='dark'||s==='light'?s:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}";
@@ -65,7 +65,7 @@ export const meta: Route.MetaFunction = () => [
   { name: "author", content: siteName },
   {
     name: "keywords",
-    content: "Ognjen Adzic, AI agents, Invokeable, Hush, Doorman, Pingless, PennyOne, ArchiStella",
+    content: "Ognjen Adzic, ArchiStella, maritime procurement, AI agents, Hush, Invokeable, Doorman",
   },
   { property: "og:title", content: siteName },
   { property: "og:description", content: description },
