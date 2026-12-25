@@ -183,9 +183,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             deals offline to skip our fee. We shut it down.
           </p>
           <p className="reveal" style={revealStyle(4)}>
-            In November 2026, I started over. This time, shipowners pay per ship
-            and suppliers join for free. Within three weeks, a shipowner sent me
-            a few invoices and ArchiStella flagged about $5,000 in overcharges.
+            In the new version, shipowners pay per ship and suppliers join for
+            free. Three weeks into the rebuild, a shipowner sent me a few
+            invoices and ArchiStella flagged about $5,000 in overcharges.
             Now they want to check the whole year.
           </p>
           <p className="reveal" style={revealStyle(5)}>
