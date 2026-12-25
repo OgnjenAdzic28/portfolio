@@ -175,6 +175,7 @@ export function SiteChrome() {
     const routeShell = document.querySelector<HTMLElement>(".route-shell");
     const footer = document.querySelector<HTMLElement>(".site-footer");
     const footerContent = document.querySelector<HTMLElement>(".site-footer-inner");
+    const seabed = footer?.querySelector<HTMLCanvasElement>(".ascii-seabed canvas");
     let previousFooterOpacity = "";
 
     const measure = () => {
@@ -274,6 +275,10 @@ export function SiteChrome() {
         progress: articleSlug && !compactViewport ? Math.round(readingProgress) : 0,
       };
       // Read geometry before writing styles, and leave unchanged values alone.
+      // A sticky canvas intersects the viewport even when the route covers it.
+      // Hide just the canvas so its observer pauses it without moving the footer.
+      const covered = footerRevealDepth <= 0;
+      if (seabed && seabed.hidden !== covered) seabed.hidden = covered;
       const footerOpacity = footerRevealProgress.toFixed(4);
       if (footerOpacity !== previousFooterOpacity) {
         // Opacity is not inherited. A custom property on the footer invalidated

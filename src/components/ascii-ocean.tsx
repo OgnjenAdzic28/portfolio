@@ -128,6 +128,8 @@ function AsciiCanvas({
     };
 
     const draw = (time: number) => {
+      if (!width || !height) return;
+
       for (const bucket of buckets) {
         bucket.x.length = 0;
         bucket.y.length = 0;
@@ -238,18 +240,23 @@ function AsciiCanvas({
         pointerState.energy = Math.min(1, pointerState.energy + travel / 160);
       }
 
-      const { ripples } = pointerState;
-      const last = ripples.at(-1);
-      const startTime = (performance.now() - start) / 1000;
-      const tap = event.type === "pointerdown";
-      const moved =
-        !last ||
-        (startTime - last.start > 0.11 &&
-          Math.hypot((x - last.x) * rect.width, (y - last.y) * rect.height) > 14);
-      if (tap || moved) {
-        const strength = tap ? 1.6 : 0.45 + pointerState.energy * 0.35;
-        if (ripples.length >= 7) ripples.shift();
-        ripples.push({ x, y, start: startTime, strength });
+      // Entering the canvas alone should not make a splash.
+      if (render === renderSea) {
+        const { ripples, energy } = pointerState;
+        const last = ripples.at(-1);
+        const now = (performance.now() - start) / 1000;
+        const tap = event.type === "pointerdown";
+        const moved =
+          pointerState.inside &&
+          energy > 0.06 &&
+          (!last ||
+            (now - last.start > 0.22 &&
+              Math.hypot((x - last.x) * width, (y - last.y) * height) > 28));
+        if (tap || moved) {
+          const strength = tap ? 0.48 : 0.09 + energy * 0.09;
+          if (ripples.length >= 3) ripples.shift();
+          ripples.push({ x, y, start: now, strength });
+        }
       }
 
       pointerState.x = x;
@@ -332,18 +339,19 @@ const waves = [
 });
 
 const freighter = [
-  "    |",
-  "  _[|]_",
-  "  |::| [#][#]",
-  " _|__|_[#][#][#]__/",
-  "  \\_____________/",
+  "     |>",
+  "    _|_",
+  "  _[:::]_",
+  "   | : | [#][#][#]    /",
+  " __|___|_[#][#][#][#]/",
+  "  \\_________________/",
 ];
 
 const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
   if (cols < 1 || rows < 1) return;
-  const layers = Math.max(1, Math.round(rows * 0.59));
-  const horizon = rows * 0.23;
-  const shipX = cols * 0.64 + Math.sin(time * 0.12) * 2;
+  const layers = Math.max(1, Math.round(rows * 0.49));
+  const horizon = Math.max(5.9, rows * 0.25);
+  const shipX = Math.min(cols * 0.64, cols - 16) + Math.sin(time * 0.12) * 1.5;
   const scale = Math.min(1, cols / 105);
   const light = shipX + Math.sin(time * 0.35) * 1.5;
   const front = new Float32Array(cols).fill(rows + 1);
@@ -356,8 +364,8 @@ const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
     const projection = 0.23 + 0.77 * depth;
     const base = horizon + rows * 0.69 * depth ** 1.45;
     const z = 30 / projection;
-    const amplitude = (projection * rows) / 25;
-    const alpha = 0.42 + depth * 0.54;
+    const amplitude = (projection * rows) / 28;
+    const alpha = 0.37 + depth * 0.5;
     for (let col = -1; col <= cols; col++) {
       const x = (col - cols / 2) / (projection * (0.65 + 0.35 * scale));
       let height = 0;
@@ -369,18 +377,19 @@ const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
       }
 
       let y = base - amplitude * height;
-      if (pointer) {
+      if (pointer?.ripples.length) {
         for (const ripple of pointer.ripples) {
           const age = Math.max(0, time - ripple.start);
           const dx = col - ripple.x * cols;
+          if (Math.abs(dx) > age * 15 + 12) continue;
           const dy = (base - ripple.y * rows) * 3;
           const radius = Math.sqrt(dx * dx + dy * dy);
-          const distance = radius - age * 21;
+          const distance = radius - age * 15;
           if (Math.abs(distance) < 12) {
             y -=
               ripple.strength *
-              Math.exp(-age * 1.45 - distance ** 2 / 40) *
-              Math.cos(distance * 0.81);
+              Math.exp(-age * 2.15 - distance ** 2 / 44) *
+              Math.cos(distance * 0.56);
           }
         }
       }
@@ -403,14 +412,14 @@ const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
       if (crest > 0.68) glyph = "~";
       if (Math.abs(slope) > 0.48) glyph = slope > 0 ? "\\" : "/";
       const opacity = alpha * (0.78 + slope * 0.52 + chop * 0.18) + lit * 0.55;
-      if (layer === 0 && cols >= 34 && Math.abs(col - shipX) < 7) continue;
+      if (layer === 0 && cols >= 34 && Math.abs(col - shipX) < 9) continue;
       put(col, y, lit > 1.13 ? "*" : glyph, opacity, lit > 0.6);
 
       // Short broken strokes catch the light on the face of each swell.
-      if (gap > 1.3) {
+      if (gap > 1.55) {
         const fleck = Math.sin(col * 0.51 - time * 1.5 + y * 2.6);
         put(col, y + 0.78, fleck > 0.24 ? "-" : ".", opacity * 0.52, lit > 0.68);
-        if (gap > 2.3 && fleck > -0.45) {
+        if (gap > 2.5 && fleck > 0.25) {
           put(col, y + 1.68, lit > 0.64 ? "~" : ".", opacity * 0.36);
         }
       }
@@ -429,9 +438,10 @@ const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
   const pitch = (bow - stern) / 19;
   freighter.forEach((line, row) => {
     for (let i = 0; i < line.length; i++) {
-      const dx = i - 9;
-      const y = waterline + (row - 4) * 0.82 + pitch * dx - 0.48;
-      put(shipX + dx, y, line[i], 0.95, row === 2 || row === 3);
+      const dx = i - 11;
+      const y = waterline + (row - 5) * 0.86 + pitch * dx - 0.46;
+      const lit = row === 0 || line[i] === "#" || row === 5;
+      put(shipX + dx, y, line[i], 0.9, lit);
     }
   });
 };
