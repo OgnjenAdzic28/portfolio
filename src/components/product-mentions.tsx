@@ -1,7 +1,4 @@
-import type { ReactNode } from "react";
-import { Fragment } from "react";
-
-type ProductMention = {
+type ProductMentionProps = {
   href?: string;
   icon: string;
   label: string;
@@ -9,17 +6,9 @@ type ProductMention = {
     | "invokeable"
     | "hush"
     | "doorman"
-    | "gntai"
     | "pingless"
     | "pennyone"
     | "archistella";
-};
-
-type ProductMentionsProps = {
-  items: ProductMention[];
-  leading?: ReactNode;
-  separator?: string | string[];
-  trailing?: ReactNode;
 };
 
 function InvokeableIcon() {
@@ -38,75 +27,39 @@ function InvokeableIcon() {
   );
 }
 
-// Each product shows as its icon in the sentence; the name appears as a small
-// tooltip on hover or keyboard focus, and the icon links out when there is a URL.
-export function ProductMentions({
-  items,
-  leading,
-  separator = " ",
-  trailing,
-}: ProductMentionsProps) {
-  function separatorText(index: number) {
-    return Array.isArray(separator) ? (separator[index] ?? " ") : separator;
-  }
+export function ProductMention({ href, icon, label, product }: ProductMentionProps) {
+  const content = (
+    <>
+      {product === "invokeable" ? (
+        <InvokeableIcon />
+      ) : (
+        <img
+          alt=""
+          className="product-mention-icon"
+          draggable={false}
+          height={20}
+          src={icon}
+          width={20}
+        />
+      )}
+      {label}
+    </>
+  );
 
-  return (
-    <span className="product-mentions">
-      {leading}
-      {items.map((item, index) => {
-        const content = (
-          <>
-            {item.product === "invokeable" ? (
-              <InvokeableIcon />
-            ) : (
-              <img
-                alt=""
-                aria-hidden="true"
-                className="product-mention-icon"
-                decoding="async"
-                draggable={false}
-                height={28}
-                src={item.icon}
-                width={28}
-              />
-            )}
-            <span className="product-mention-name" aria-hidden="true">
-              {item.label}
-            </span>
-          </>
-        );
-
-        return (
-          <Fragment key={item.product}>
-            {item.href ? (
-              <a
-                aria-label={item.label}
-                className="product-mention-trigger"
-                data-cuelume-hover="release"
-                data-product={item.product}
-                href={item.href}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {content}
-              </a>
-            ) : (
-              <span
-                aria-label={item.label}
-                className="product-mention-trigger"
-                data-cuelume-hover="release"
-                data-product={item.product}
-                role="img"
-                tabIndex={0}
-              >
-                {content}
-              </span>
-            )}
-            {index < items.length - 1 ? separatorText(index) : null}
-          </Fragment>
-        );
-      })}
-      {trailing}
+  return href ? (
+    <a
+      className="product-mention-trigger"
+      data-cuelume-hover="release"
+      data-product={product}
+      href={href}
+      rel="noreferrer"
+      target="_blank"
+    >
+      {content}
+    </a>
+  ) : (
+    <span className="product-mention-trigger" data-product={product}>
+      {content}
     </span>
   );
 }

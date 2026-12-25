@@ -7,7 +7,7 @@ import {
 } from "react";
 import { Await } from "react-router";
 import { AsciiSea } from "@/components/ascii-ocean";
-import { ProductMentions } from "@/components/product-mentions";
+import { ProductMention } from "@/components/product-mentions";
 import { CharacterSwapText } from "@/components/character-swap-text";
 import { ContributionGraph } from "@/components/contribution-graph";
 import { MediaShelf } from "@/components/media-shelf";
@@ -27,7 +27,7 @@ import type { Route } from "./+types/home";
 const projects = [
   {
     description:
-      "The fastest computer use for AI agents. It drives any desktop app in the background at 178 ms per action.",
+      "An agent can read a window, click, type and read it again in 178 ms on my Mac, all in the background.",
     href: "https://github.com/OgnjenAdzic28/hush",
     name: "Hush",
     tags: ["Agents", "Computer use", "Rust"],
@@ -38,7 +38,7 @@ const projects = [
       "A git-native rules layer for AI agents. I've landed CLI diagnostics, editor guides, CI fixes and a bunch of tests.",
     href: "https://github.com/gnt-ai/gnt",
     name: "gnt",
-    tags: ["Contributor", "Agents", "TypeScript"],
+    tags: ["Core contributor", "Agents", "TypeScript"],
     year: "2026",
   },
   {
@@ -150,130 +150,96 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <header className="hero-heading reveal" style={revealStyle(1)}>
           <h1 id="intro-title">Hi, I&apos;m Ognjen Adzic</h1>
           <p className="hero-kicker">
-            <CharacterSwapText text="I build tools for AI agents" />
+            <CharacterSwapText text="Founder at ArchiStella" />
           </p>
         </header>
 
         <div className="prose-stack">
           <p className="reveal" style={revealStyle(2)}>
-            <ProductMentions
-              leading="Right now I'm building "
-              items={[
-                {
-                  href: "https://invokeable.com",
-                  icon: "/invokeable-icon.svg",
-                  label: "Invokeable",
-                  product: "invokeable",
-                },
-              ]}
-              trailing=". It runs agents through your product for real and shows you exactly where they break, so you can make your software agent ready."
+            I&apos;m building{" "}
+            <ProductMention
+              href="https://archistella.app"
+              icon="/archistella-icon.svg"
+              label="ArchiStella"
+              product="archistella"
             />
-          </p>
-          <p className="reveal" style={revealStyle(3)}>
-            <ProductMentions
-              leading="I also made "
-              items={[
-                {
-                  href: "https://github.com/OgnjenAdzic28/hush",
-                  icon: "/hush-icon.svg",
-                  label: "Hush",
-                  product: "hush",
-                },
-              ]}
-              trailing=", the fastest computer use for AI agents. It drives any app in the background, so the agent works and your screen stays yours."
-            />
-          </p>
-          <p className="reveal" style={revealStyle(4)}>
-            <ProductMentions
-              leading="And "
-              items={[
-                {
-                  href: "https://usedoorman.app",
-                  icon: "/doorman-icon.webp",
-                  label: "Doorman",
-                  product: "doorman",
-                },
-              ]}
-              trailing=", because my agents kept throwing windows in front of me while I was typing. It's a Mac app that puts mine back."
-            />
-          </p>
-          <p className="reveal" style={revealStyle(5)}>
-            <ProductMentions
-              leading="I'm a core contributor to "
-              items={[
-                {
-                  href: "https://github.com/gnt-ai/gnt",
-                  icon: "/gntai-icon.jpg",
-                  label: "gnt",
-                  product: "gntai",
-                },
-              ]}
-              trailing=" too, a git-native rules layer for AI agents."
-            />
-          </p>
-          <p className="reveal" style={revealStyle(6)}>
-            <ProductMentions
-              leading="Before that I co-founded "
-              items={[
-                {
-                  icon: "/pingless-icon.svg",
-                  label: "Pingless",
-                  product: "pingless",
-                },
-              ]}
-              trailing=", an agency where we built AI tools and web apps for clients, including the site for the first Maritime Club at UPenn."
-            />{" "}
-            <ProductMentions
-              leading="Then "
-              items={[
-                {
-                  href: "https://www.pennyone.app",
-                  icon: "/pennyone-icon.svg",
-                  label: "PennyOne",
-                  product: "pennyone",
-                },
-              ]}
-              trailing=", an inbox assistant that sorted your email, wrote replies in your voice and waited for your OK on anything important."
-            />
-          </p>
-          <p className="reveal" style={revealStyle(7)}>
-            <ProductMentions
-              leading="My first company was "
-              items={[
-                {
-                  icon: "/archistella-icon.svg",
-                  label: "ArchiStella",
-                  product: "archistella",
-                },
-              ]}
-              trailing=", a marketplace where shipping companies buy supplies straight from vendors. I built it at 13, starting on WordPress, and it got to 60 shipping companies, 150+ suppliers and 50,000+ products in beta, plus the final round at Techstars Chicago. It ended because suppliers kept taking deals offline to skip our fee."
-            />
-          </p>
-          <p className="reveal" style={revealStyle(8)}>
-            For fun, I&apos;ve built perception systems for{" "}
+            , one place for everything a fleet buys. A crew member can snap a
+            photo of a broken part at sea. Our agent finds suppliers who can
+            reach the ship in time and checks the bill against what actually
+            made it on board.{" "}
             <AudioLink
               className="editorial-link"
-              href="https://github.com/OgnjenAdzic28/maritime-perception-mvp"
-              rel="noreferrer"
-              target="_blank"
+              href="https://archistella.app/demo"
             >
-              boats
-            </AudioLink>{" "}
-            and{" "}
-            <AudioLink
-              className="editorial-link"
-              href="https://github.com/OgnjenAdzic28/autonomous-perception-lab"
-              rel="noreferrer"
-              target="_blank"
-            >
-              cars
+              Try the demo
             </AudioLink>
             .
           </p>
-          <p className="reveal" style={revealStyle(9)}>
-            I started coding at 12 and haven&apos;t really stopped.
+          <p className="reveal" style={revealStyle(3)}>
+            I started coding at 12. At 13, I built the first version of
+            ArchiStella on WordPress. Our marketplace grew to 60 shipping
+            companies, 150+ suppliers and 50,000+ products in beta. We made it
+            to the final round at Techstars Chicago, but suppliers kept taking
+            deals offline to skip our fee. We shut it down.
           </p>
-          <p className="reveal" style={revealStyle(10)}>
+          <p className="reveal" style={revealStyle(4)}>
+            In November 2026 I started over. This time, shipowners pay per ship
+            and suppliers join for free. Within three weeks, a shipowner sent me
+            a few invoices and ArchiStella flagged about $5,000 in overcharges.
+            Now they want to check the whole year.
+          </p>
+          <p className="reveal" style={revealStyle(5)}>
+            A few days later I won $5,000 for{" "}
+            <AudioLink
+              className="editorial-link"
+              href="https://www.linkedin.com/feed/update/urn:li:share:7541515555044933632/"
+            >
+              second place at Horowitz Andreessen Academy&apos;s SideQuest
+              Sundays W26
+            </AudioLink>
+            .
+          </p>
+          <p className="reveal" style={revealStyle(6)}>
+            I also built{" "}
+            <ProductMention
+              href="https://github.com/OgnjenAdzic28/hush"
+              icon="/hush-icon.svg"
+              label="Hush"
+              product="hush"
+            />{" "}
+            so my agents can use my computer while I&apos;m working,{" "}
+            <ProductMention
+              href="https://invokeable.com"
+              icon="/invokeable-icon.svg"
+              label="Invokeable"
+              product="invokeable"
+            />{" "}
+            to test what they actually get done, and{" "}
+            <ProductMention
+              href="https://usedoorman.app"
+              icon="/doorman-icon.webp"
+              label="Doorman"
+              product="doorman"
+            />{" "}
+            to stop their windows from stealing focus while I type.
+          </p>
+          <p className="reveal" style={revealStyle(7)}>
+            Before that I co-founded{" "}
+            <ProductMention
+              icon="/pingless-icon.svg"
+              label="Pingless"
+              product="pingless"
+            />
+            , a web agency, and{" "}
+            <ProductMention
+              href="https://www.pennyone.app"
+              icon="/pennyone-icon.svg"
+              label="PennyOne"
+              product="pennyone"
+            />
+            , an email and scheduling assistant.
+          </p>
+          <p className="reveal" style={revealStyle(8)}>
             I&apos;m on{" "}
             <AudioLink
               className="editorial-link"
@@ -444,7 +410,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   {resolvedContributions.available &&
                   resolvedContributions.total !== null
                     ? `${resolvedContributions.total.toLocaleString()} contributions across the past year on GitHub. It measures activity, not whether the code was useful.`
-                    : "A live view of my past year on GitHub. The calendar is temporarily unavailable, but the work is still there."}
+                    : (
+                      <AudioLink
+                        className="editorial-link"
+                        href="https://github.com/OgnjenAdzic28?tab=overview"
+                      >
+                        See my contributions on GitHub
+                      </AudioLink>
+                    )}
                 </p>
               </header>
 

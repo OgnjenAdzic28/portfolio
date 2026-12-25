@@ -475,46 +475,26 @@ a {
   }
 }
 
-.product-mentions {
-  display: inline;
-}
-
 .product-mention-trigger {
-  appearance: none;
-  position: relative;
   display: inline-flex;
-  width: 1.45em;
-  height: 1.45em;
   align-items: center;
-  justify-content: center;
-  margin: 0 0.06em;
-  border: 0;
-  border-radius: 0.34em;
-  padding: 0;
-  background: transparent;
+  gap: 0.3em;
+  vertical-align: bottom;
+  font-weight: 500;
   color: inherit;
-  cursor: help;
-  font: inherit;
-  line-height: inherit;
-  vertical-align: -0.32em;
+  text-decoration: none;
 }
 
-/* Linked product marks use link affordance while retaining the expanded hit area. */
-a.product-mention-trigger {
-  cursor: pointer;
-}
-
-.product-mention-trigger::before {
-  position: absolute;
-  inset: -9px;
-  content: "";
+a.product-mention-trigger:is(:hover, :focus-visible) {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 
 .product-mention-icon {
   display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
+  width: 1.26em;
+  height: 1.26em;
+  border-radius: 0.3em;
   box-shadow:
     0 3px 8px -5px rgba(0, 0, 0, 0.72),
     0 0 0 1px rgba(0, 0, 0, 0.1);
@@ -535,7 +515,7 @@ html[data-theme="dark"] .product-mention-icon {
 }
 
 .product-mention-trigger[data-product="archistella"] .product-mention-icon {
-  transform: rotate(3deg);
+  background: #fff;
 }
 
 .product-mention-trigger:hover .product-mention-icon,
@@ -551,33 +531,6 @@ html[data-theme="dark"] .product-mention-icon {
 .product-mention-trigger:focus-visible {
   outline: 1px solid color-mix(in srgb, var(--foreground) 42%, transparent);
   outline-offset: 3px;
-}
-
-.product-mention-name {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: var(--foreground);
-  color: var(--background);
-  font-family: var(--font-geist-sans), "Geist", ui-sans-serif, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.3;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 2px);
-  transition-duration: 140ms;
-  transition-property: opacity, transform;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  white-space: nowrap;
-}
-
-.product-mention-trigger:hover .product-mention-name,
-.product-mention-trigger:focus-visible .product-mention-name {
-  opacity: 1;
-  transform: translate(-50%, 0);
 }
 
 .portfolio-section {
@@ -3401,7 +3354,6 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   .character-swap-primary,
   .character-swap-alternate,
   .product-mention-icon,
-  .product-mention-name,
   .editorial-card,
   .card-title,
   .card-description,
@@ -3457,9 +3409,9 @@ html[data-theme="dark"] .theme-toggle-icon-light {
 }
 
 .ascii-sea {
-  height: clamp(220px, 30vw, 340px);
+  height: clamp(212px, 24vw, 302px);
   mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 22%, #000 62%, transparent 100%),
+    linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%),
     linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
