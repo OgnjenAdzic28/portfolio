@@ -4,15 +4,41 @@ import { useEffect, useRef } from "react";
 // light sources in image coordinates so their reflections survive any crop.
 const width = 2172;
 const height = 290;
-const lamps = [1408, 1566];
+// The image's waterline is at y=434. Extend the header canvas just above
+// the mast, leaving the water simulation in its original coordinate space.
+const mastHeight = 84;
+const lamps = [
+  { x: 1408, y: -35, color: "#ffbc86", phase: 0 },
+  { x: 1566, y: -58, color: "#ffd09a", phase: 2.4 },
+];
 
-function drawReflections(context: CanvasRenderingContext2D, time: number) {
-  context.clearRect(0, 0, width, height);
+function lampGlow(context: CanvasRenderingContext2D, x: number, y: number) {
+  const glow = context.createRadialGradient(x, y, 0, x, y, 22);
+  glow.addColorStop(0, "#fffce6");
+  glow.addColorStop(0.14, "#ffda90d9");
+  glow.addColorStop(0.4, "#ff954554");
+  glow.addColorStop(1, "#ff803000");
+  return glow;
+}
 
+function drawReflections(
+  context: CanvasRenderingContext2D,
+  time: number,
+  glows: CanvasGradient[],
+) {
   // Nearer crests appear wider and further apart. Two crossing swells
   // alternately expose and hide the reflection on each crest.
-  for (const lamp of lamps) {
-    context.fillStyle = lamp === lamps[0] ? "#ffbc86" : "#ffd09a";
+  for (const [index, { x: lamp, y: lampY, color, phase: offset }] of lamps.entries()) {
+    // Offset slow, overlapping pulses so the lamps never blink in unison.
+    const pulse = 0.5 + 0.32 * Math.sin(time * 2.2 + offset)
+      + 0.12 * Math.sin(time * 4.7 + offset * 2)
+      + 0.06 * Math.sin(time * 8.1 + offset);
+    if (glows[index]) {
+      context.fillStyle = glows[index];
+      context.globalAlpha = 0.85 * pulse;
+      context.fillRect(lamp - 22, lampY - 22, 44, 44);
+    }
+    context.fillStyle = color;
     for (let i = 0; i < 90; i++) {
       const depth = (i + 1) / 90;
       const phase = i * 2.4 + lamp;
@@ -21,7 +47,7 @@ function drawReflections(context: CanvasRenderingContext2D, time: number) {
       const x = lamp + (swell + chop) * (3 + depth * 14);
       const y = depth ** 1.5 * height + depth * swell * 3;
       const glint = Math.max(0, Math.cos(phase * 1.7 + time * 2.8));
-      context.globalAlpha = glint ** 3 * (1 - depth) * 0.55;
+      context.globalAlpha = glint ** 3 * (1 - depth) * (0.32 + pulse * 0.46);
       const span = (1 + depth * 8) * (1.2 + chop);
       context.fillRect(x - span, y, span * 2, 1 + depth);
     }
@@ -29,6 +55,7 @@ function drawReflections(context: CanvasRenderingContext2D, time: number) {
 }
 
 export function AdriaticSea({ footer = false }: { footer?: boolean }) {
+  const headroom = footer ? 0 : mastHeight;
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -36,6 +63,9 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
+    context.setTransform(1, 0, 0, 1, 0, headroom);
+    const glows = footer ? [] : lamps.map(({ x, y }) => lampGlow(context, x, y));
+    const clear = () => context.clearRect(0, -headroom, width, canvas.height);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     let frame = 0;
@@ -56,14 +86,17 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     const pointer = { x: 0, y: 0, last: -Infinity };
     const stir = (event: PointerEvent) => {
       if (!visible || reducedMotion.matches) return;
+      const y = (event.offsetY / canvas.clientHeight) * canvas.height - headroom;
+      if (y < 0) return;
       pointer.x = (event.offsetX / canvas.clientWidth) * width;
-      pointer.y = (event.offsetY / canvas.clientHeight) * height;
+      pointer.y = y;
       pointer.last = performance.now();
     };
 
     const animate = (now: number) => {
       const time = now / 1000;
-      drawReflections(context, time);
+      clear();
+      drawReflections(context, time, glows);
       const wake = Math.max(0, 1 - (now - pointer.last) / 1400);
       for (let i = 1; i <= 420; i++) {
         const depth = i / 420;
@@ -85,7 +118,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       if (visible && !document.hidden && !reducedMotion.matches) {
         frame = requestAnimationFrame(animate);
       } else {
-        context.clearRect(0, 0, width, height);
+        clear();
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -103,7 +136,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       document.removeEventListener("visibilitychange", sync);
       reducedMotion.removeEventListener("change", sync);
     };
-  }, []);
+  }, [footer, headroom]);
 
   return (
     <div className="adriatic" aria-hidden="true">
@@ -116,7 +149,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
           loading={footer ? "lazy" : "eager"}
           draggable={false}
         />
-        <canvas ref={canvasRef} width={width} height={height} />
+        <canvas ref={canvasRef} width={width} height={height + headroom} />
       </div>
     </div>
   );
