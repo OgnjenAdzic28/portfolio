@@ -3436,11 +3436,6 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   translate: -62% 0;
 }
 
-.adriatic-frame img {
-  display: block;
-  width: 100%;
-}
-
 .adriatic-frame canvas {
   position: absolute;
   bottom: 0;
