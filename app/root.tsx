@@ -11,8 +11,8 @@ import { AudioLink } from "@/components/audio-link";
 import { RouteShell } from "@/components/route-shell";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
-import writingStylesCss from "@/components/writing.module.css?inline";
 import { socialLinks } from "@/lib/social-links";
+import geistLatinUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import bodoniLatinUrl from "@fontsource/bodoni-moda/files/bodoni-moda-latin-400-normal.woff2?url";
 import type { Route } from "./+types/root";
 import appStylesUrl from "./app.css?url";
@@ -38,10 +38,6 @@ const missingPageArt = String.raw`
          /                                             \
         /_______________________________________________\
 `.trimEnd();
-
-export function loader() {
-  return { latestCommit: null };
-}
 
 export const meta: Route.MetaFunction = () => [
   { title: siteName },
@@ -75,13 +71,13 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
   { rel: "icon", href: "/portfolio-icon.png", type: "image/png" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
-  {
+  ...[bodoniLatinUrl, geistLatinUrl].map((href) => ({
     rel: "preload",
-    href: bodoniLatinUrl,
+    href,
     as: "font",
     type: "font/woff2",
-    crossOrigin: "anonymous",
-  },
+    crossOrigin: "anonymous" as const,
+  })),
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -92,7 +88,6 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
-        <style dangerouslySetInnerHTML={{ __html: writingStylesCss }} />
         <script dangerouslySetInnerHTML={{ __html: documentInit }} />
       </head>
       <body className="min-h-full">
@@ -104,19 +99,19 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-export default function App({ loaderData }: Route.ComponentProps) {
+export default function App() {
   return (
     <>
       <SiteChrome />
       <RouteShell>
         <Outlet />
       </RouteShell>
-      <SiteFooter latestCommit={loaderData.latestCommit} />
+      <SiteFooter />
     </>
   );
 }
 
-export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   if (notFound) {
@@ -179,7 +174,7 @@ export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
             </section>
           </main>
         </div>
-        <SiteFooter latestCommit={loaderData?.latestCommit ?? null} />
+        <SiteFooter />
       </>
     );
   }
@@ -197,7 +192,7 @@ export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
           </section>
         </main>
       </div>
-      <SiteFooter latestCommit={loaderData?.latestCommit ?? null} />
+      <SiteFooter />
     </>
   );
 }

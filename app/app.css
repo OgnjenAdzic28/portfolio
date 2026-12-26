@@ -3,6 +3,7 @@
 @import "@fontsource/bodoni-moda/latin-ext-400.css";
 @import "@fontsource/bodoni-moda/latin-400.css";
 @import "tailwindcss";
+@import "../src/components/writing.css";
 
 @custom-variant dark (&:where(html[data-theme="dark"], html[data-theme="dark"] *));
 
@@ -2735,6 +2736,23 @@ html[data-theme="dark"] .site-footer-noise {
   height: 18px;
 }
 
+.audio-toggle-icons {
+  display: grid;
+}
+
+.audio-toggle-icons .site-footer-control-icon {
+  grid-area: 1 / 1;
+  transition: opacity 240ms, transform 300ms, filter 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audio-toggle[aria-pressed="true"] .site-footer-control-icon:first-child,
+.audio-toggle[aria-pressed="false"] .site-footer-control-icon:last-child {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+}
+
 .theme-toggle-icons {
   position: relative;
 }
@@ -3372,6 +3390,7 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   .editorial-link,
   .site-footer a,
   .site-footer-control,
+  .audio-toggle-icons .site-footer-control-icon,
   .site-footer-link-note {
     transition: none;
   }

@@ -179,21 +179,13 @@ function LatestCommit({
   );
 }
 
-export function SiteFooter({
-  latestCommit,
-}: {
-  latestCommit: LatestCommitData | null;
-}) {
+export function SiteFooter() {
   const year = new Date().getFullYear();
-  const [resolvedCommit, setResolvedCommit] = useState(latestCommit);
+  const [resolvedCommit, setResolvedCommit] = useState<LatestCommitData | null>(null);
   const [commitFailed, setCommitFailed] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (latestCommit) {
-      return;
-    }
-
     const footer = footerRef.current;
 
     if (!footer) {
@@ -249,7 +241,7 @@ export function SiteFooter({
       window.removeEventListener("scroll", loadWhenRevealed);
       controller?.abort();
     };
-  }, [latestCommit]);
+  }, []);
 
   return (
     <footer className="site-footer" ref={footerRef}>

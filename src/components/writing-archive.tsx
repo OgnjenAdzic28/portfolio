@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { watchWriting } from "@/lib/writing-prefetch";
 import { AudioLink } from "@/components/audio-link";
 import { ReadingProgressDate } from "@/components/reading-progress-date";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Tooltip } from "@/components/ui/tooltip";
-import styles from "./writing.module.css";
 
 type WritingPost = {
   description: string;
@@ -30,7 +30,7 @@ function highlightText(text: string, query: string) {
 
     const matchEnd = matchIndex + query.length;
     fragments.push(
-      <mark className={styles.searchMatch} key={`${matchIndex}-${matchEnd}`}>
+      <mark className="writing-search-match" key={`${matchIndex}-${matchEnd}`}>
         {text.slice(matchIndex, matchEnd)}
       </mark>,
     );
@@ -120,21 +120,21 @@ export function WritingArchive({ posts }: { posts: WritingPost[] }) {
   const postLabel = posts.length === 1 ? "post" : "posts";
 
   return (
-    <section className={styles.archive} aria-label="All writing">
-      <div className={styles.toolbar}>
-        <span className={styles.count} aria-live="polite">
+    <section className="writing-archive" aria-label="All writing">
+      <div className="writing-toolbar">
+        <span className="writing-count" aria-live="polite">
           {visibleCount} {postLabel}
         </span>
 
-        <div className={styles.searchRail} data-open={searchOpen}>
-          <span className={styles.toolbarDivider} aria-hidden="true" />
-          <div className={styles.search} data-open={searchOpen} role="search">
+        <div className="writing-search-rail" data-open={searchOpen}>
+          <span className="writing-toolbar-divider" aria-hidden="true" />
+          <div className="writing-search" data-open={searchOpen} role="search">
             <input
               ref={inputRef}
               aria-controls="writing-posts"
               aria-label="Search writing"
               autoComplete="off"
-              className={styles.searchInput}
+              className="writing-search-input"
               disabled={!searchOpen}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -173,7 +173,7 @@ export function WritingArchive({ posts }: { posts: WritingPost[] }) {
                 aria-label={
                   searchOpen ? "Close writing search" : "Search writing"
                 }
-                className={styles.searchToggle}
+                className="writing-search-toggle"
                 data-cuelume-hover="tick"
                 data-cuelume-press="press"
                 data-cuelume-release="release"
@@ -182,7 +182,7 @@ export function WritingArchive({ posts }: { posts: WritingPost[] }) {
               >
                 <svg
                   aria-hidden="true"
-                  className={styles.searchIcon}
+                  className="writing-search-icon"
                   fill="currentColor"
                   shapeRendering="crispEdges"
                   viewBox="0 0 18 18"
@@ -191,7 +191,7 @@ export function WritingArchive({ posts }: { posts: WritingPost[] }) {
                 </svg>
                 <svg
                   aria-hidden="true"
-                  className={styles.closeIcon}
+                  className="writing-close-icon"
                   fill="currentColor"
                   shapeRendering="crispEdges"
                   viewBox="0 0 18 18"
@@ -204,50 +204,51 @@ export function WritingArchive({ posts }: { posts: WritingPost[] }) {
         </div>
       </div>
 
-      <div className={styles.postList} id="writing-posts">
+      <div className="writing-post-list" id="writing-posts" ref={watchWriting}>
         {filteredPosts.map((post, index) => {
           const isLatest = post.slug === posts[0]?.slug && !normalizedQuery;
 
           return (
-            <article className={styles.post} key={post.slug}>
+            <article className="writing-post" key={post.slug}>
               {index < filteredPosts.length - 1 ? (
-                <span className={styles.divider} aria-hidden="true" />
+                <span className="writing-divider" aria-hidden="true" />
               ) : null}
               <AudioLink
-                className={styles.postLink}
+                className="writing-post-link"
                 href={`/writing/${post.slug}`}
+                prefetch="viewport"
               >
-                <h2 className={styles.postTitle}>
+                <h2 className="writing-post-title">
                   {highlightText(post.title, normalizedQuery)}
                 </h2>
-                <p className={styles.postDescription}>
+                <p className="writing-post-description">
                   {highlightText(post.description, normalizedQuery)}
                 </p>
-                <span className={styles.postMeta}>
+                <span className="writing-post-meta">
                   <ReadingProgressDate
-                    className={styles.postProgressDate}
+                    className="writing-post-progress-date"
                     dateTime={post.publishedAt}
                     formattedDate={post.formattedDate}
                     slug={post.slug}
                   />
-                  <span className={styles.postSource}>Ognjen Adzic</span>
+                  <span className="writing-post-source">Ognjen Adzic</span>
                 </span>
               </AudioLink>
               {isLatest ? (
-                <span className={styles.latestNote} aria-hidden="true">
+                <span className="writing-latest-note" aria-hidden="true">
                   <svg
-                    className={styles.latestNoteGraphic}
+                    className="writing-latest-note-graphic"
                     fill="none"
                     viewBox="0 0 260 112"
                   >
                     <path
-                      className={styles.latestBracketStroke}
+                      className="writing-latest-bracket-stroke"
                       d="M17 11C26 8 35 7 45 9C42 31 42 52 44 73C45 82 45 90 46 99C36 101 26 100 16 96"
                     />
-                    <text className={styles.latestNoteWriting} x="68" y="43">
+                    <text className="writing-latest-note-writing" x="68" y="43">
                       the latest one,
                     </text>
-                    <text className={styles.latestNoteWriting} x="68" y="79">
+                    <text className="writing-latest-note-writing" x="68" y="79">
                       start here
                     </text>
                   </svg>
@@ -258,7 +259,7 @@ export function WritingArchive({ posts }: { posts: WritingPost[] }) {
         })}
 
         {filteredPosts.length === 0 ? (
-          <p className={styles.emptyState}>Nothing matched that search.</p>
+          <p className="writing-empty-state">Nothing matched that search.</p>
         ) : null}
       </div>
     </section>

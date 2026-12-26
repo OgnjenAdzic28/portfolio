@@ -1,21 +1,21 @@
-.page {
+.writing-page {
   min-height: 100%;
   overflow-x: clip;
 }
 
-.shell {
+.writing-shell {
   width: min(576px, 100%);
   margin: 0 auto;
   padding: 96px 24px;
 }
 
-.intro {
+.writing-intro {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.title {
+.writing-title {
   margin: 0;
   color: var(--foreground);
   font-family: var(--font-editorial), Georgia, serif;
@@ -26,7 +26,7 @@
   text-wrap: balance;
 }
 
-.lede {
+.writing-lede {
   margin: 0;
   color: var(--foreground);
   font-size: 15.5px;
@@ -36,11 +36,11 @@
   text-wrap: pretty;
 }
 
-.archive {
+.writing-archive {
   margin-top: 16px;
 }
 
-.toolbar {
+.writing-toolbar {
   display: grid;
   min-width: 0;
   height: 40px;
@@ -53,19 +53,19 @@
   line-height: 1.333;
 }
 
-.count {
+.writing-count {
   flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.searchRail {
+.writing-search-rail {
   position: relative;
   min-width: 40px;
   height: 40px;
 }
 
-.toolbarDivider {
+.writing-toolbar-divider {
   position: absolute;
   top: 50%;
   right: 52px;
@@ -94,11 +94,11 @@
   );
 }
 
-.searchRail[data-open="true"] .toolbarDivider {
+.writing-search-rail[data-open="true"] .writing-toolbar-divider {
   opacity: 0;
 }
 
-.search {
+.writing-search {
   position: absolute;
   top: 0;
   right: 0;
@@ -113,16 +113,16 @@
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.search[data-open="true"] {
+.writing-search[data-open="true"] {
   width: 100%;
 }
 
-.search:focus-within {
+.writing-search:focus-within {
   border-color: color-mix(in srgb, var(--foreground) 32%, transparent);
   background: color-mix(in srgb, var(--surface) 78%, var(--background));
 }
 
-.searchInput {
+.writing-search-input {
   width: 100%;
   height: 100%;
   appearance: none;
@@ -140,21 +140,21 @@
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.searchInput::-webkit-search-cancel-button {
+.writing-search-input::-webkit-search-cancel-button {
   display: none;
 }
 
-.searchInput::placeholder {
+.writing-search-input::placeholder {
   color: var(--muted);
 }
 
-.search[data-open="true"] .searchInput {
+.writing-search[data-open="true"] .writing-search-input {
   opacity: 1;
   pointer-events: auto;
   transition-delay: 45ms;
 }
 
-.searchToggle {
+.writing-search-toggle {
   position: absolute;
   top: 0;
   right: 0;
@@ -175,22 +175,22 @@
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.searchToggle:hover,
-.searchToggle:focus-visible {
+.writing-search-toggle:hover,
+.writing-search-toggle:focus-visible {
   color: var(--foreground);
 }
 
-.searchToggle:focus-visible {
+.writing-search-toggle:focus-visible {
   outline: 1px solid color-mix(in srgb, var(--foreground) 42%, transparent);
   outline-offset: 2px;
 }
 
-.searchToggle:active {
+.writing-search-toggle:active {
   scale: 0.96;
 }
 
-.searchIcon,
-.closeIcon {
+.writing-search-icon,
+.writing-close-icon {
   position: absolute;
   width: 18px;
   height: 18px;
@@ -200,39 +200,39 @@
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.searchIcon {
+.writing-search-icon {
   filter: blur(0);
   opacity: 1;
   scale: 1;
 }
 
-.closeIcon {
+.writing-close-icon {
   filter: blur(4px);
   opacity: 0;
   scale: 0.25;
 }
 
-.search[data-open="true"] .searchIcon {
+.writing-search[data-open="true"] .writing-search-icon {
   filter: blur(4px);
   opacity: 0;
   scale: 0.25;
 }
 
-.search[data-open="true"] .closeIcon {
+.writing-search[data-open="true"] .writing-close-icon {
   filter: blur(0);
   opacity: 1;
   scale: 1;
 }
 
-.postList {
+.writing-post-list {
   min-width: 0;
 }
 
-.post {
+.writing-post {
   position: relative;
 }
 
-.divider {
+.writing-divider {
   position: absolute;
   right: max(-64px, calc(50% - 50vw));
   bottom: 0;
@@ -243,7 +243,7 @@
   pointer-events: none;
 }
 
-.postLink {
+.writing-post-link {
   display: flex;
   width: 100%;
   flex-direction: column;
@@ -256,7 +256,7 @@
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.postTitle {
+.writing-post-title {
   margin: 0;
   color: color-mix(in srgb, var(--foreground) 84%, var(--muted));
   font-family: var(--font-editorial), Georgia, serif;
@@ -270,7 +270,7 @@
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.postDescription {
+.writing-post-description {
   margin: -4px 0 0;
   color: var(--muted);
   font-size: 13.7px;
@@ -279,7 +279,7 @@
   text-wrap: pretty;
 }
 
-.searchMatch {
+.writing-search-match {
   margin: 0 -0.02em;
   border-radius: 2px;
   background: color-mix(in srgb, var(--scroll-accent) 24%, transparent);
@@ -288,7 +288,7 @@
   box-decoration-break: clone;
 }
 
-.postMeta {
+.writing-post-meta {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -302,42 +302,42 @@
   text-transform: lowercase;
 }
 
-.postProgressDate {
+.writing-post-progress-date {
   flex: 0 0 auto;
 }
 
-.postSource {
+.writing-post-source {
   overflow: hidden;
   opacity: 0.68;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.postLink:hover,
-.postLink:focus-visible {
+.writing-post-link:hover,
+.writing-post-link:focus-visible {
   transform: translateY(-1px);
 }
 
-.postLink:hover .postTitle,
-.postLink:focus-visible .postTitle {
+.writing-post-link:hover .writing-post-title,
+.writing-post-link:focus-visible .writing-post-title {
   color: var(--foreground);
 }
 
-.postLink:focus-visible {
+.writing-post-link:focus-visible {
   outline: 1px solid color-mix(in srgb, var(--foreground) 42%, transparent);
   outline-offset: 4px;
 }
 
-.postLink:active {
+.writing-post-link:active {
   filter: brightness(0.82);
   transform: translateY(1px);
 }
 
-.latestNote {
+.writing-latest-note {
   display: none;
 }
 
-.emptyState {
+.writing-empty-state {
   margin: 0;
   padding: 40px 0;
   color: var(--muted);
@@ -346,14 +346,14 @@
 }
 
 @media (min-width: 640px) {
-  .title {
+  .writing-title {
     font-size: 44.5px;
     line-height: 1.111;
   }
 }
 
 @media (min-width: 1100px) {
-  .latestNote {
+  .writing-latest-note {
     position: absolute;
     top: 32px;
     left: calc(100% + 50px);
@@ -365,14 +365,14 @@
     animation-delay: 230ms;
   }
 
-  .latestNoteGraphic {
+  .writing-latest-note-graphic {
     display: block;
     width: 248px;
     height: auto;
     overflow: visible;
   }
 
-  .latestBracketStroke {
+  .writing-latest-bracket-stroke {
     stroke: color-mix(in srgb, var(--muted) 72%, transparent);
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -380,7 +380,7 @@
     vector-effect: non-scaling-stroke;
   }
 
-  .latestNoteWriting {
+  .writing-latest-note-writing {
     fill: currentColor;
     font-family: var(--font-handwritten), cursive;
     font-size: 31px;
@@ -405,56 +405,56 @@
 }
 
 @media (max-width: 480px) {
-  .shell {
+  .writing-shell {
     padding-top: 80px;
     padding-bottom: 72px;
   }
 
-  .postDescription {
+  .writing-post-description {
     text-align: left;
   }
 }
 
 @media (pointer: coarse) {
-  .toolbar,
-  .searchRail,
-  .search,
-  .searchToggle {
+  .writing-toolbar,
+  .writing-search-rail,
+  .writing-search,
+  .writing-search-toggle {
     height: 44px;
   }
 
-  .searchRail {
+  .writing-search-rail {
     min-width: 44px;
   }
 
-  .search,
-  .searchToggle {
+  .writing-search,
+  .writing-search-toggle {
     width: 44px;
   }
 
-  .searchInput {
+  .writing-search-input {
     font-size: 16px;
     padding-right: 46px;
   }
 
-  .toolbarDivider {
+  .writing-toolbar-divider {
     right: 56px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toolbarDivider,
-  .search,
-  .searchInput,
-  .searchToggle,
-  .searchIcon,
-  .closeIcon,
-  .postLink,
-  .postTitle {
+  .writing-toolbar-divider,
+  .writing-search,
+  .writing-search-input,
+  .writing-search-toggle,
+  .writing-search-icon,
+  .writing-close-icon,
+  .writing-post-link,
+  .writing-post-title {
     transition: none;
   }
 
-  .latestNote {
+  .writing-latest-note {
     animation: none;
   }
 }

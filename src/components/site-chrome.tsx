@@ -8,6 +8,7 @@ import type {
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { AudioLink } from "@/components/audio-link";
+import { prefetchWriting } from "@/lib/writing-prefetch";
 import { PixelSeparator } from "@/components/pixel-separator";
 import { ProgressiveBlur } from "@/components/ui/skiper-ui/skiper41";
 import {
@@ -115,6 +116,10 @@ export function SiteChrome() {
   const articleSlug = getArticleSlug(pathname);
   const showScrollIndicator = articleSlug !== null && !compactViewport;
   const { headerVisible } = scrollState;
+  useEffect(() => {
+    if (headerVisible && pathname === "/") prefetchWriting();
+  }, [headerVisible, pathname]);
+
   const wroteIsActive =
     pathname === "/writing" || pathname.startsWith("/writing/");
   const builtIsActive = pathname === "/" && activeHash === "#work";
@@ -445,6 +450,7 @@ export function SiteChrome() {
             <AudioLink
               aria-current={wroteIsActive ? "page" : undefined}
               href="/writing"
+              prefetch={headerVisible ? "render" : "none"}
               style={wroteIsActive ? activeNavLinkStyle : undefined}
             >
               {wroteIsActive ? <ActiveNavDot /> : null}
@@ -478,6 +484,7 @@ export function SiteChrome() {
             <AudioLink
               aria-current={likedIsActive ? "page" : undefined}
               href="/favorites"
+              prefetch={headerVisible ? "render" : "none"}
               style={likedIsActive ? activeNavLinkStyle : undefined}
             >
               {likedIsActive ? <ActiveNavDot /> : null}

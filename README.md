@@ -28,7 +28,11 @@ Recent writing is loaded on the server before the home page renders and stays
 unchanged while the GitHub graph loads. Healthy requests check Substack with a
 10-second in-memory cache; pages do not use stale HTML caching. A one-minute cron
 saves an outage fallback in KV. A failed live request falls back after two seconds.
-Substack controls when newly published posts become available in its RSS feed.
+When writing links come into view, the browser fetches the archive and up to
+160 KiB of sanitized article text. Navigation can reuse this in memory for the
+remaining part of the same 10-second window. Larger posts use their regular
+loader. Data Saver skips this prefetch. Substack controls when newly published
+posts become available in its RSS feed.
 
 ## Resume
 

@@ -16,6 +16,7 @@ export function SectionViewAll({
     <AudioLink
       className="section-view-all"
       href={href}
+      prefetch="viewport"
       {...(external ? { rel: "noreferrer", target: "_blank" } : {})}
     >
       {children}

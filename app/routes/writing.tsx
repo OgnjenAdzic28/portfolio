@@ -1,8 +1,8 @@
+import { readPrefetchedWriting } from "@/lib/writing-prefetch";
 import { PageBackLink } from "@/components/page-back-link";
 import { WritingArchive } from "@/components/writing-archive";
-import styles from "@/components/writing.module.css";
 import { cloudflareEnvContext } from "@/lib/cloudflare-context";
-import { formatPostDate } from "@/lib/substack";
+import { toArchiveWriting } from "@/lib/substack";
 import { getSubstackPosts } from "@/lib/substack.server";
 import type { Route } from "./+types/writing";
 
@@ -20,29 +20,17 @@ export const meta: Route.MetaFunction = () => [
   { tagName: "link", rel: "canonical", href: siteUrl },
 ];
 
-function cleanExcerpt(description: string) {
-  return description
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 export async function loader({ context }: Route.LoaderArgs) {
   const env = context.get(cloudflareEnvContext);
   const posts = await getSubstackPosts(env.PORTFOLIO_WRITING_FEED);
-  const writing = posts.map((post) => ({
-    description: cleanExcerpt(post.description),
-    formattedDate: formatPostDate(post.publishedAt),
-    publishedAt: post.publishedAt,
-    slug: post.slug,
-    title: post.title,
-  }));
+  const writing = toArchiveWriting(posts);
 
   return { writing };
+}
+
+export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
+  const data = await readPrefetchedWriting();
+  return data ? { writing: data.writing } : serverLoader();
 }
 
 export function headers() {
@@ -53,15 +41,15 @@ export function headers() {
 
 export default function WritingPage({ loaderData }: Route.ComponentProps) {
   return (
-    <main className={styles.page}>
-      <div className={`${styles.shell} page-reveal-root`}>
+    <main className="writing-page">
+      <div className="writing-shell page-reveal-root">
         <PageBackLink />
 
-        <section className={styles.intro} aria-labelledby="writing-title">
-          <h1 className={styles.title} id="writing-title">
+        <section className="writing-intro" aria-labelledby="writing-title">
+          <h1 className="writing-title" id="writing-title">
             things i wrote
           </h1>
-          <p className={styles.lede}>
+          <p className="writing-lede">
             Mostly AI, SWE, and whatever I&apos;m learning at the time. Sometimes I
             get distracted and write about something else.
           </p>

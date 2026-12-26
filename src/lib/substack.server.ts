@@ -441,10 +441,11 @@ async function loadSubstackFeed(options: FeedFetchOptions = {}) {
 }
 
 function getLiveSubstackPosts() {
+  const expiresAt = Date.now() + liveFeedCacheMilliseconds;
   return withTimedCache(
     "substack-live-feed",
     liveFeedCacheMilliseconds,
-    loadSubstackFeed,
+    async () => ({ posts: await loadSubstackFeed(), expiresAt }),
   );
 }
 
@@ -475,9 +476,7 @@ export async function refreshSubstackPosts(store: KVNamespace) {
   }
 }
 
-export async function getSubstackPosts(
-  store: KVNamespace,
-): Promise<SubstackPost[]> {
+export async function getWritingFeed(store: KVNamespace) {
   // Check Substack before KV so new posts do not wait for cron or KV propagation.
   try {
     return await getLiveSubstackPosts();
@@ -500,12 +499,16 @@ export async function getSubstackPosts(
       throw new Error("Stored Substack feed contained invalid posts");
     }
 
-    return posts;
+    return { posts, expiresAt: null };
   } catch (error) {
     logFeedError("Unable to read the stored Substack feed", error);
 
-    return [];
+    return { posts: [], expiresAt: null };
   }
+}
+
+export async function getSubstackPosts(store: KVNamespace): Promise<SubstackPost[]> {
+  return (await getWritingFeed(store)).posts;
 }
 
 export async function getSubstackPost(slug: string, store: KVNamespace) {

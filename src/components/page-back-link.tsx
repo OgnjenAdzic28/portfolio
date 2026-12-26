@@ -66,6 +66,7 @@ export function PageBackLink({
         aria-label={ariaLabel}
         className="page-back-link"
         href={href}
+        prefetch={href === "/writing" ? "viewport" : "intent"}
         sound="home"
       >
         <svg

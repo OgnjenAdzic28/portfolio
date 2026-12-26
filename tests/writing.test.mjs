@@ -5,7 +5,9 @@ import { renderToString } from "react-dom/server";
 import { RouterContextProvider, StaticRouter } from "react-router";
 import Home, { headers as homeHeaders, loader as homeLoader } from "../app/routes/home";
 import { headers as writingHeaders } from "../app/routes/writing";
-import { headers as postHeaders } from "../app/routes/writing-post";
+import { clientLoader as openPost, headers as postHeaders } from "../app/routes/writing-post";
+import { loader as loadWritingData } from "../app/routes/writing-data";
+import { prefetchWriting, readPrefetchedWriting } from "../src/lib/writing-prefetch";
 import { cloudflareEnvContext } from "../src/lib/cloudflare-context";
 import { getSecurityHeaders } from "../src/lib/security-headers.server";
 import { getSubstackPost, getSubstackPosts, refreshSubstackPosts, substackPostsKey } from "../src/lib/substack.server";
@@ -207,4 +209,75 @@ test("a saved snapshot keeps its video", async (t) => {
   const [post] = await getSubstackPosts(store([{ ...savedPost, content }]));
 
   assert.match(post.content, new RegExp(`<video [^>]*src="${videoSource.replace(/[.?]/g, "\\$&")}"`));
+});
+
+function writingData() {
+  const context = new RouterContextProvider();
+  context.set(cloudflareEnvContext, { PORTFOLIO_WRITING_FEED: store() });
+  return loadWritingData({ context });
+}
+
+test("a tap joins the writing prefetch and expires with the original feed", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => feed());
+  await getSubstackPosts(store());
+  t.mock.timers.tick(8_000);
+  const response = await writingData();
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(fetch.mock.callCount(), 1);
+
+  fetch.mock.mockImplementation(async () => response);
+  prefetchWriting();
+  prefetchWriting();
+  const serverLoader = t.mock.fn(async () => ({ post: savedPost }));
+  const args = { params: { slug: "new-post" }, serverLoader };
+  t.mock.timers.tick(250);
+  const result = await openPost(args);
+  assert.equal(result.post.content, "<p>Current article</p>");
+  assert.equal(fetch.mock.callCount(), 2);
+  assert.equal(serverLoader.mock.callCount(), 0);
+  assert.equal(readPrefetchedWriting().writing[0].slug, "new-post");
+
+  t.mock.timers.tick(1_750);
+  assert.equal((await openPost(args)).post, savedPost);
+  assert.equal(serverLoader.mock.callCount(), 1);
+});
+
+test("a large article stays listed and loads normally when outside the prefetch budget", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () =>
+    feed("large", "Long read", "<p>" + "a".repeat(180_000) + "</p>"));
+  const response = await writingData();
+  fetch.mock.mockImplementation(async () => response);
+  prefetchWriting();
+  const data = await readPrefetchedWriting();
+  assert.equal(data.recent[0].slug, "large");
+  assert.equal(data.writing[0].slug, "large");
+  assert.deepEqual(data.posts, []);
+  const serverLoader = t.mock.fn(async () => ({ post: savedPost }));
+  await openPost({ params: { slug: "large" }, serverLoader });
+  assert.equal(serverLoader.mock.callCount(), 1);
+});
+
+test("a failed prefetch falls back to the route and allows a retry", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => { throw new Error("Offline"); });
+  prefetchWriting();
+  const serverLoader = t.mock.fn(async () => ({ post: savedPost }));
+  assert.equal((await openPost({ params: { slug: savedPost.slug }, serverLoader })).post, savedPost);
+  fetch.mock.mockImplementation(async () => feed());
+  const response = await writingData();
+  fetch.mock.mockImplementation(async () => response);
+  prefetchWriting();
+  assert.equal((await readPrefetchedWriting()).posts[0].slug, "new-post");
+});
+
+test("an outage snapshot can answer a waiting tap but is never reused", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  const response = await writingData();
+  fetch.mock.mockImplementation(async () => response);
+  prefetchWriting();
+  const result = await openPost({
+    params: { slug: savedPost.slug },
+    serverLoader: () => assert.fail("a second feed request would double the timeout"),
+  });
+  assert.equal(result.post.slug, savedPost.slug);
+  assert.equal(readPrefetchedWriting(), undefined);
 });
