@@ -19,9 +19,8 @@ import appStylesUrl from "./app.css?url";
 
 const siteUrl = "https://ognjenadzic.com";
 const siteName = "Ognjen Adzic";
-const shareImage = `${siteUrl}/og-image.jpg?v=blue-hour`;
-const shareImageAlt =
-  "Ognjen Adzic, Founder at ArchiStella. A cargo ship off the Adriatic coast at dusk.";
+const shareImage = `${siteUrl}/og-image.jpg?v=blue-hour-name`;
+const shareImageAlt = "Ognjen Adzic";
 const description =
   "Ognjen Adzic is the founder of ArchiStella, software for fleet purchasing from the first request at sea to the final invoice. He also built Hush, Invokeable and Doorman.";
 const appStylesHref = appStylesUrl.replace(/\?t=\d+$/, "");
