@@ -2567,6 +2567,10 @@ html[data-theme="dark"] .shelf-movie-cover-outline {
   line-height: 1.45;
 }
 
+.site-footer[data-overflow] {
+  position: relative;
+}
+
 .site-footer p {
   margin: 0;
 }
@@ -3267,16 +3271,24 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   }
 
   .site-footer {
-    padding-top: 28px;
+    padding-block: 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .site-footer > .adriatic {
+    display: none;
   }
 
   .site-footer-inner {
-    gap: 32px;
+    gap: 20px;
   }
 
   .site-footer-body {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 20px;
+  }
+
+  .site-footer-bottom {
+    row-gap: 4px;
   }
 
   .site-footer-note {

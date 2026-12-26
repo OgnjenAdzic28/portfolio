@@ -18,7 +18,7 @@ import {
 type ScrollState = {
   canScroll: boolean;
   footerRevealed: boolean;
-  hasScrolled: boolean;
+  headerVisible: boolean;
   indicatorOffset: number;
   progress: number;
 };
@@ -26,13 +26,14 @@ type ScrollState = {
 const initialScrollState: ScrollState = {
   canScroll: false,
   footerRevealed: false,
-  hasScrolled: false,
+  headerVisible: false,
   indicatorOffset: 0,
   progress: 0,
 };
 const rulerTicks = Array.from({ length: 101 }, (_, index) => index);
 const scrollIndicatorViewportInsetRatio = 0.18;
 const scrollIndicatorContentGap = 40;
+const headerFadeHeight = 96;
 const activeNavLinkStyle = {
   color: "var(--foreground)",
   textDecoration: "none",
@@ -113,9 +114,7 @@ export function SiteChrome() {
   const savedReadingStateRef = useRef({ furthest: 0, position: 0 });
   const articleSlug = getArticleSlug(pathname);
   const showScrollIndicator = articleSlug !== null && !compactViewport;
-  const headerVisible =
-    scrollState.hasScrolled &&
-    !(compactViewport && scrollState.footerRevealed);
+  const { headerVisible } = scrollState;
   const wroteIsActive =
     pathname === "/writing" || pathname.startsWith("/writing/");
   const builtIsActive = pathname === "/" && activeHash === "#work";
@@ -224,12 +223,13 @@ export function SiteChrome() {
       const footerRevealDepth = routeBottom === undefined
         ? 0
         : window.innerHeight - routeBottom;
-      const footerRevealProgress = footer
-        ? Math.min(
-            1,
-            Math.max(0, footerRevealDepth / footer.getBoundingClientRect().height),
-          )
-        : 0;
+      // A pinned footer taller than the viewport hides its first controls
+      // behind the page. Let it scroll at full opacity when it cannot fit.
+      const footerHeight = footer?.getBoundingClientRect().height ?? 0;
+      const footerOverflows = footerHeight > window.innerHeight;
+      const footerRevealProgress = footerHeight && !footerOverflows
+        ? Math.min(1, Math.max(0, footerRevealDepth / footerHeight))
+        : 1;
 
       const pageProgress = canScroll
         ? Math.min(1, scrollY / maxScroll) * 100
@@ -265,16 +265,19 @@ export function SiteChrome() {
                 scrollIndicatorContentGap -
                 window.innerHeight * (1 - scrollIndicatorViewportInsetRatio),
             );
+      const pastHeading = headingBottom !== undefined ? headingBottom <= 0 : scrollY > 24;
+      const footerRevealed = footerRevealDepth > 0;
       const nextState = {
         canScroll,
-        footerRevealed: footerRevealDepth > 0,
-        hasScrolled: headingBottom !== undefined
-          ? headingBottom <= 0
-          : scrollY > 24,
+        footerRevealed,
+        headerVisible: pastHeading && (compactViewport
+          ? !footerRevealed
+          : routeBottom === undefined || routeBottom >= headerFadeHeight),
         indicatorOffset,
         progress: articleSlug && !compactViewport ? Math.round(readingProgress) : 0,
       };
       // Read geometry before writing styles, and leave unchanged values alone.
+      footer?.toggleAttribute("data-overflow", footerOverflows);
       // A sticky canvas intersects the viewport even when the route covers it.
       // Hide just the canvas so its observer pauses it without moving the footer.
       const covered = footerRevealDepth <= 0;
@@ -289,7 +292,7 @@ export function SiteChrome() {
       setScrollState((currentState) =>
         currentState.canScroll === nextState.canScroll &&
         currentState.footerRevealed === nextState.footerRevealed &&
-        currentState.hasScrolled === nextState.hasScrolled &&
+        currentState.headerVisible === nextState.headerVisible &&
         currentState.indicatorOffset === nextState.indicatorOffset &&
         currentState.progress === nextState.progress
           ? currentState
@@ -306,6 +309,7 @@ export function SiteChrome() {
     const resizeObserver = new ResizeObserver(requestMeasure);
 
     resizeObserver.observe(document.documentElement);
+    if (footer) resizeObserver.observe(footer);
     window.addEventListener("scroll", requestMeasure, { passive: true });
     window.addEventListener("resize", requestMeasure);
     requestMeasure();
@@ -406,7 +410,7 @@ export function SiteChrome() {
 
   return (
     <>
-      {scrollState.hasScrolled ? (
+      {headerVisible ? (
         <div
           className="viewport-progressive-blur top-progressive-blur"
           aria-hidden="true"
@@ -414,7 +418,7 @@ export function SiteChrome() {
           <ProgressiveBlur
             backgroundColor="var(--background)"
             blurAmount="0px"
-            height="96px"
+            height={`${headerFadeHeight}px`}
             position="top"
           />
         </div>
