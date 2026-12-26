@@ -1,10 +1,12 @@
-# Ognjen Adzic
+# [ognjenadzic.com](https://ognjenadzic.com)
 
-I'm building [Invokeable](https://invokeable.com) and [Doorman](https://usedoorman.app), and previously co-founded Pingless and ArchiStella. I build AI-first software from idea to shipped product. My work spans agent workflows, SaaS applications, and computer vision systems for maritime and autonomous perception.
+I'm Ognjen Adzic. I'm building [ArchiStella](https://archistella.app) to help crews order parts at sea and check invoices against deliveries. I'm also building [Invokeable](https://invokeable.com) to test what AI agents actually do in a product.
 
-This repository is home to [ognjenadzic.com](https://ognjenadzic.com), my personal portfolio.
+This repository contains the source for my portfolio and writing.
 
-[LinkedIn](https://www.linkedin.com/in/ognjenadzic) · [X](https://x.com/OgnjenAdzic)
+I built the [Adriatic scene](src/components/adriatic-sea.tsx) with Canvas. The [coast and ship](src/components/adriatic-scene.ts) and the [water](src/components/adriatic-water.ts) are drawn in code. The animation pauses when it scrolls out of view and stays still if you prefer reduced motion.
+
+[Writing](https://ognjenadzic.com/writing) · [GitHub](https://github.com/OgnjenAdzic28) · [LinkedIn](https://www.linkedin.com/in/ognjenadzic) · [X](https://x.com/OgnjenAdzic)
 
 ## Development
 
