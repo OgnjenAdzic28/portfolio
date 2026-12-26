@@ -214,7 +214,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             />
             , a web agency, and{" "}
             <ProductMention
-              href="https://www.pennyone.app"
               icon="/pennyone-icon.svg"
               label="PennyOne"
               product="pennyone"
