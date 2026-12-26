@@ -156,7 +156,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <header className="hero-heading reveal" style={revealStyle(1)}>
           <h1 id="intro-title">Hi, I&apos;m Ognjen Adzic</h1>
           <p className="hero-kicker">
-            <CharacterSwapText text="Founder at ArchiStella" />
+            <CharacterSwapText text="Founder, developer, allegedly a writer." />
           </p>
         </header>
 

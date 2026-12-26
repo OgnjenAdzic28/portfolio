@@ -1429,7 +1429,7 @@ body {
 .hero-kicker {
   margin-top: 8px;
   color: var(--muted-readable);
-  font-size: 16px;
+  font-size: clamp(14px, 4.5vw, 16px);
   letter-spacing: 0.05px;
   line-height: 1.4;
 }
