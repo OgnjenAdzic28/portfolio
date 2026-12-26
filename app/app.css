@@ -1,5 +1,7 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource/bodoni-moda/latin-ext-400.css";
+@import "@fontsource/bodoni-moda/latin-400.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(html[data-theme="dark"], html[data-theme="dark"] *));
@@ -13,39 +15,41 @@
 }
 
 :root {
-  --font-editorial: "Instrument Serif";
+  --font-editorial: "Bodoni Moda";
   --font-geist-mono: "Geist Mono Variable";
   --font-geist-sans: "Geist Variable";
   --font-handwritten: "Reenie Beanie";
-  --background: #eef2f4;
-  --footer-background: #e7eef1;
-  --foreground: #1b242b;
-  --muted: #6b7780;
-  --muted-readable: #5a666f;
-  --surface: #dfe7eb;
-  --surface-hover: #d7e1e6;
-  --footer-control-background: #dfe7eb;
-  --footer-control-background-hover: #d7e1e6;
-  --footer-control-border: rgba(27, 36, 43, 0.13);
+  --background: #f3f1f4;
+  --footer-background: #eae9f0;
+  --foreground: #17203d;
+  --muted: #656b84;
+  --muted-readable: #525973;
+  --surface: #e4e4ed;
+  --surface-hover: #dbdce8;
+  --footer-control-background: #e2e2ec;
+  --footer-control-background-hover: #dadbe8;
+  --footer-control-border: rgba(23, 32, 61, 0.13);
   --footer-control-highlight: rgba(255, 255, 255, 0.66);
-  --footer-control-inset-shadow: rgba(27, 36, 43, 0.07);
-  --footer-control-shadow: rgba(27, 36, 43, 0.25);
-  --line: rgba(27, 36, 43, 0.1);
-  --graph-line: rgba(27, 36, 43, 0.12);
-  --cutout-line: rgba(27, 36, 43, 0.18);
-  --scroll-accent: #0e8fb0;
-  --ambient: rgba(70, 110, 135, 0.08);
-  --pill: rgba(27, 36, 43, 0.07);
-  --pill-tint: rgba(64, 132, 168, 0.16);
-  --contribution-0: #dfe6ea;
-  --contribution-1: #b3cbd6;
-  --contribution-2: #7fa8bd;
-  --contribution-3: #4a7893;
-  --contribution-4: #183448;
+  --footer-control-inset-shadow: rgba(23, 32, 61, 0.07);
+  --footer-control-shadow: rgba(23, 32, 61, 0.25);
+  --line: rgba(23, 32, 61, 0.1);
+  --graph-line: rgba(23, 32, 61, 0.12);
+  --cutout-line: rgba(23, 32, 61, 0.18);
+  --scroll-accent: #b84f34;
+  --ambient: rgba(70, 88, 140, 0.08);
+  --pill: rgba(23, 32, 61, 0.07);
+  --pill-tint: rgba(70, 96, 170, 0.15);
+  --contribution-0: #e1e2ec;
+  --contribution-1: #bac3df;
+  --contribution-2: #8797c6;
+  --contribution-3: #5065a2;
+  --contribution-4: #1c2a5a;
   --commit-additions: #2f7d6d;
-  --ocean-ink: #1aa6cf;
-  --ocean-glint: #0077b6;
-  --ocean-boost: 1.5;
+  --ocean-ink: #243866;
+  --ocean-glint: #24407f;
+  --ocean-boost: 1.3;
+  --sea-water: #94a5c9;
+  --sky-opacity: 0.66;
   --commit-deletions: #b4505f;
   --card: var(--surface);
   --card-foreground: var(--foreground);
@@ -61,7 +65,7 @@
   --destructive: #b42318;
   --border: var(--line);
   --input: var(--line);
-  --ring: rgba(27, 36, 43, 0.35);
+  --ring: rgba(23, 32, 61, 0.35);
   --radius: 0.5rem;
   --chart-1: var(--contribution-1);
   --chart-2: var(--contribution-2);
@@ -76,9 +80,9 @@
   --chart-crosshair: var(--muted);
   --chart-grid: var(--graph-line);
   --chart-brush-border: var(--graph-line);
-  --chart-tooltip-background: rgba(27, 36, 43, 0.94);
-  --chart-tooltip-foreground: #eef2f4;
-  --chart-tooltip-muted: #9aa7b0;
+  --chart-tooltip-background: rgba(23, 32, 61, 0.94);
+  --chart-tooltip-foreground: #f3f1f4;
+  --chart-tooltip-muted: #a3abc4;
   --chart-marker-background: var(--surface);
   --chart-marker-border: var(--line);
   --chart-marker-foreground: var(--foreground);
@@ -92,79 +96,83 @@
 }
 
 html[data-theme="dark"] {
-  --background: #0a0e12;
-  --footer-background: #0d1318;
-  --foreground: #dde6ec;
-  --muted: #7f8c96;
-  --muted-readable: #97a4ae;
-  --surface: #0d1318;
-  --surface-hover: #131a20;
-  --footer-control-background: #17202a;
-  --footer-control-background-hover: #1d2833;
-  --footer-control-border: rgba(221, 230, 236, 0.14);
+  --background: #0a1022;
+  --footer-background: #0d142a;
+  --foreground: #f0eae6;
+  --muted: #8891ad;
+  --muted-readable: #a3abc4;
+  --surface: #0f1730;
+  --surface-hover: #151e3a;
+  --footer-control-background: #18213f;
+  --footer-control-background-hover: #1f2a4c;
+  --footer-control-border: rgba(226, 228, 242, 0.14);
   --footer-control-highlight: rgba(255, 255, 255, 0.055);
   --footer-control-inset-shadow: rgba(0, 0, 0, 0.32);
   --footer-control-shadow: rgba(0, 0, 0, 0.72);
-  --line: rgba(221, 230, 236, 0.1);
-  --graph-line: rgba(221, 230, 236, 0.09);
-  --cutout-line: rgba(221, 230, 236, 0.16);
-  --ambient: rgba(100, 160, 200, 0.06);
-  --pill: rgba(221, 230, 236, 0.09);
-  --pill-tint: rgba(90, 160, 200, 0.17);
-  --contribution-0: #121a21;
-  --contribution-1: #1d3a4b;
-  --contribution-2: #2c6380;
-  --contribution-3: #4f9bbd;
-  --contribution-4: #9fd6ea;
+  --line: rgba(226, 228, 242, 0.1);
+  --graph-line: rgba(226, 228, 242, 0.09);
+  --cutout-line: rgba(226, 228, 242, 0.17);
+  --ambient: rgba(110, 135, 210, 0.06);
+  --pill: rgba(226, 228, 242, 0.09);
+  --pill-tint: rgba(110, 135, 210, 0.18);
+  --contribution-0: #131b35;
+  --contribution-1: #233361;
+  --contribution-2: #3c5394;
+  --contribution-3: #7086c6;
+  --contribution-4: #bac7ef;
   --commit-additions: #8fcbb8;
   --commit-deletions: #e0949f;
-  --ring: rgba(221, 230, 236, 0.4);
-  --scroll-accent: #5cc4e0;
-  --ocean-ink: #6aa9c6;
-  --ocean-glint: #b8ecff;
+  --ring: rgba(226, 228, 242, 0.4);
+  --scroll-accent: #f3a681;
+  --ocean-ink: #a7bcee;
+  --ocean-glint: #ccd8fa;
   --ocean-boost: 1;
-  --chart-tooltip-background: rgba(13, 19, 25, 0.96);
-  --chart-tooltip-foreground: #e8eff3;
-  --chart-tooltip-muted: #8a98a2;
+  --sea-water: #101c44;
+  --sky-opacity: 0.94;
+  --chart-tooltip-background: rgba(15, 23, 48, 0.96);
+  --chart-tooltip-foreground: #f0eae6;
+  --chart-tooltip-muted: #949db8;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) {
-    --background: #0a0e12;
-    --footer-background: #0d1318;
-    --foreground: #dde6ec;
-    --muted: #7f8c96;
-    --muted-readable: #97a4ae;
-    --surface: #0d1318;
-    --surface-hover: #131a20;
-    --footer-control-background: #17202a;
-    --footer-control-background-hover: #1d2833;
-    --footer-control-border: rgba(221, 230, 236, 0.14);
+    --background: #0a1022;
+    --footer-background: #0d142a;
+    --foreground: #f0eae6;
+    --muted: #8891ad;
+    --muted-readable: #a3abc4;
+    --surface: #0f1730;
+    --surface-hover: #151e3a;
+    --footer-control-background: #18213f;
+    --footer-control-background-hover: #1f2a4c;
+    --footer-control-border: rgba(226, 228, 242, 0.14);
     --footer-control-highlight: rgba(255, 255, 255, 0.055);
     --footer-control-inset-shadow: rgba(0, 0, 0, 0.32);
     --footer-control-shadow: rgba(0, 0, 0, 0.72);
-    --line: rgba(221, 230, 236, 0.1);
-    --graph-line: rgba(221, 230, 236, 0.09);
-    --cutout-line: rgba(221, 230, 236, 0.16);
-    --ambient: rgba(100, 160, 200, 0.06);
-    --pill: rgba(221, 230, 236, 0.09);
-    --pill-tint: rgba(90, 160, 200, 0.17);
-    --contribution-0: #121a21;
-    --contribution-1: #1d3a4b;
-    --contribution-2: #2c6380;
-    --contribution-3: #4f9bbd;
-    --contribution-4: #9fd6ea;
+    --line: rgba(226, 228, 242, 0.1);
+    --graph-line: rgba(226, 228, 242, 0.09);
+    --cutout-line: rgba(226, 228, 242, 0.17);
+    --ambient: rgba(110, 135, 210, 0.06);
+    --pill: rgba(226, 228, 242, 0.09);
+    --pill-tint: rgba(110, 135, 210, 0.18);
+    --contribution-0: #131b35;
+    --contribution-1: #233361;
+    --contribution-2: #3c5394;
+    --contribution-3: #7086c6;
+    --contribution-4: #bac7ef;
     --commit-additions: #8fcbb8;
     --commit-deletions: #e0949f;
-    --ring: rgba(221, 230, 236, 0.4);
-  --scroll-accent: #5cc4e0;
-  --ocean-ink: #6aa9c6;
-  --ocean-glint: #b8ecff;
-  --ocean-boost: 1;
-    --chart-tooltip-background: rgba(13, 19, 25, 0.96);
-    --chart-tooltip-foreground: #e8eff3;
-    --chart-tooltip-muted: #8a98a2;
+    --ring: rgba(226, 228, 242, 0.4);
+    --scroll-accent: #f3a681;
+    --ocean-ink: #a7bcee;
+    --ocean-glint: #ccd8fa;
+    --ocean-boost: 1;
+    --sea-water: #101c44;
+    --sky-opacity: 0.94;
+    --chart-tooltip-background: rgba(15, 23, 48, 0.96);
+    --chart-tooltip-foreground: #f0eae6;
+    --chart-tooltip-muted: #949db8;
     color-scheme: dark;
   }
 }
@@ -262,22 +270,22 @@ body {
 }
 
 *::selection {
-  background-color: #d3e0e6;
+  background-color: #f1d3c7;
   color: var(--foreground);
 }
 
 *::-moz-selection {
-  background-color: #d3e0e6;
+  background-color: #f1d3c7;
   color: var(--foreground);
 }
 
 html[data-theme="dark"] *::selection {
-  background-color: #2a3a46;
+  background-color: #56405a;
   color: var(--foreground);
 }
 
 html[data-theme="dark"] *::-moz-selection {
-  background-color: #2a3a46;
+  background-color: #56405a;
   color: var(--foreground);
 }
 
@@ -1108,8 +1116,8 @@ body {
   flex: 0 0 auto;
   color: var(--foreground);
   font-family: var(--font-editorial), Georgia, serif;
-  font-size: 28.5px;
-  letter-spacing: -0.025em;
+  font-size: 25px;
+  letter-spacing: -0.02em;
   line-height: 32px;
   text-decoration: none;
   transition-duration: 150ms;
@@ -1427,18 +1435,22 @@ body {
 
 .hero-heading h1 {
   margin: 0;
-  font-size: 44.5px;
+  font-size: 47px;
   letter-spacing: -0.025em;
-  line-height: 1.111;
+  line-height: 1.1;
 }
 
 .hero-kicker {
-  margin-top: 7px;
-  color: var(--muted);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12.1px;
+  margin-top: 8px;
+  color: var(--muted-readable);
+  font-size: 16px;
   letter-spacing: 0.05px;
-  line-height: 1.333;
+  line-height: 1.4;
+}
+
+/* Both letterforms share a cell, so a bolder swap would space out the sans. */
+.hero-kicker .character-swap-alternate {
+  font-weight: inherit;
 }
 
 .not-found-shell {
@@ -1629,8 +1641,8 @@ a.product-mention-trigger:is(:hover, :focus-visible),
 
 .section-heading h2 {
   margin: 0;
-  font-size: 28.5px;
-  letter-spacing: -0.025em;
+  font-size: 28px;
+  letter-spacing: -0.018em;
   line-height: 1.333;
 }
 
@@ -1726,7 +1738,6 @@ a.product-mention-trigger:is(:hover, :focus-visible),
   min-width: 0;
   flex-direction: column;
   justify-content: space-between;
-  height: 128px;
   gap: 8px;
   border: 0;
   border-radius: 2px;
@@ -1766,11 +1777,11 @@ a.product-mention-trigger:is(:hover, :focus-visible),
 
 .card-title {
   overflow: hidden;
-  color: color-mix(in srgb, var(--foreground) 78%, var(--muted));
+  color: color-mix(in srgb, var(--foreground) 88%, var(--muted));
   font-family: var(--font-editorial), Georgia, serif;
-  font-size: 18.5px;
+  font-size: 18px;
   font-weight: 400;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.008em;
   line-height: 1.555;
   text-overflow: ellipsis;
   text-wrap: pretty;
@@ -2252,10 +2263,10 @@ html[data-theme="dark"] .shelf-movie-cover-outline {
 .favorites-title {
   display: -webkit-box;
   overflow: hidden;
-  color: color-mix(in srgb, var(--foreground) 78%, var(--muted));
+  color: color-mix(in srgb, var(--foreground) 88%, var(--muted));
   font-family: var(--font-editorial), Georgia, serif;
   font-weight: 400;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.01em;
   text-wrap: pretty;
   transition-duration: 150ms;
   transition-property: color;
@@ -2264,7 +2275,7 @@ html[data-theme="dark"] .shelf-movie-cover-outline {
 }
 
 .taste-title {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.2;
   -webkit-line-clamp: 2;
 }
@@ -2616,8 +2627,8 @@ html[data-theme="dark"] .site-footer-noise {
   align-items: center;
   color: var(--foreground);
   font-family: var(--font-editorial), Georgia, serif;
-  font-size: 28.5px;
-  letter-spacing: -0.035em;
+  font-size: 26px;
+  letter-spacing: -0.02em;
   line-height: 1;
   text-decoration: none;
   text-wrap: balance;
@@ -3043,7 +3054,7 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   }
 
   .site-wordmark {
-    font-size: 28.5px;
+    font-size: 23px;
   }
 
   .navigation-links {
@@ -3065,7 +3076,7 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   }
 
   .hero-heading h1 {
-    font-size: clamp(38px, 11vw, 44.5px);
+    font-size: clamp(28px, 9.25vw, 47px);
   }
 
   .prose-stack p,
@@ -3076,7 +3087,7 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   }
 
   .section-heading h2 {
-    font-size: 28.5px;
+    font-size: 27px;
   }
 
   .wide-bleed {
@@ -3086,11 +3097,6 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   .article-grid,
   .project-grid {
     grid-template-columns: 1fr;
-  }
-
-  .article-card,
-  .project-card {
-    min-height: 128px;
   }
 
   .section-bridge {
@@ -3182,7 +3188,7 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   }
 
   .taste-title {
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.15;
   }
 
@@ -3327,7 +3333,7 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   }
 
   .site-wordmark {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .navigation-links {
@@ -3406,20 +3412,66 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   height: 100%;
 }
 
+/* Dusk sky above, tinted water below, and the canvas drawn over both. */
 .ascii-sea {
-  height: clamp(212px, 24vw, 302px);
-  mask-image:
-    linear-gradient(to bottom, #000 0%, #000 64%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
+  --sky-height: clamp(148px, 15vw, 232px);
+  --sea-canvas-height: clamp(196px, 17vw, 238px);
+  /* Matches the fixed horizon row that renderSea draws, in canvas pixels. */
+  --sea-horizon: 77px;
+  /* The seabed keeps the cool glint. */
+  --ocean-glint: var(--scroll-accent);
+
+  height: calc(
+    var(--sky-height) - var(--sea-horizon) + var(--sea-canvas-height)
+  );
   animation: ascii-sea-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* The sea sits inside the narrow home column but bleeds to the viewport edges. */
+.ascii-sea::before,
+.ascii-sea::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  content: "";
+}
+
+.ascii-sea::before {
+  top: 0;
+  height: var(--sky-height);
+  /* Keep the peaks in frame on wide screens and crop the strip of sea. */
+  background: url("/adriatic-sky.webp") center top / max(100%, 444px) 104% no-repeat;
+  opacity: var(--sky-opacity);
+}
+
+/* Dissolve the water into the page below the animated ship. */
+.ascii-sea::after {
+  top: calc(var(--sky-height) - 4px);
+  bottom: 0;
+  background: var(--sea-water);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 4px,
+    rgb(0 0 0 / 0.86) 28%,
+    rgb(0 0 0 / 0.42) 62%,
+    rgb(0 0 0 / 0.12) 85%,
+    transparent 100%
+  );
+}
+
+.ascii-sea .ascii-canvas:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  height: var(--sea-canvas-height);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+}
+
+/* The scene sits in the narrow home column but bleeds to the viewport edges. */
 .site-shell > .ascii-sea:first-child {
   width: 100vw;
-  margin: -72px calc(50% - 50vw) 16px;
+  margin: -96px calc(50% - 50vw) 8px;
 }
 
 .route-shell {
@@ -3429,7 +3481,6 @@ html[data-theme="dark"] .theme-toggle-icon-light {
 @keyframes ascii-sea-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
   }
 }
 

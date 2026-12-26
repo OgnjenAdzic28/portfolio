@@ -350,7 +350,8 @@ const freighter = [
 const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
   if (cols < 1 || rows < 1) return;
   const layers = Math.max(1, Math.round(rows * 0.49));
-  const horizon = Math.max(5.9, rows * 0.25);
+  // Fixed so the waterline meets the sky image; keep --sea-horizon in sync.
+  const horizon = 5.9;
   const shipX = Math.min(cols * 0.64, cols - 16) + Math.sin(time * 0.12) * 1.5;
   const scale = Math.min(1, cols / 105);
   const light = shipX + Math.sin(time * 0.35) * 1.5;
@@ -403,7 +404,7 @@ const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
       front[col] = y;
       const slope = (surface[col + 2] - surface[col]) / 2;
       const crest = clamp01((base - y) / amplitude * 0.55);
-      const offset = (col - light) / (4 + depth * cols * 0.13);
+      const offset = (col - light) / (4 + depth * cols * 0.07);
       const reflection = Math.exp(-offset * offset);
       const glitter = Math.sin(time * 3 + col * 1.17 + layer * 4 + y * 2);
       const chop = Math.sin(col * 0.44 + z * 1.7 - time * 1.4 + y);
@@ -440,8 +441,9 @@ const renderSea: AsciiRenderer = ({ cols, rows }, time, put, pointer) => {
     for (let i = 0; i < line.length; i++) {
       const dx = i - 11;
       const y = waterline + (row - 5) * 0.86 + pitch * dx - 0.46;
-      const lit = row === 0 || line[i] === "#" || row === 5;
-      put(shipX + dx, y, line[i], 0.9, lit);
+      // Only the masthead and bridge windows are lit; the hull stays in shadow.
+      const lit = row === 0 || line[i] === ":";
+      put(shipX + dx, y, line[i], 1, lit);
     }
   });
 };
