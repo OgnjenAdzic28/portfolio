@@ -11,7 +11,6 @@ export type HomeWritingItem = {
 
 export type HomeData = {
   contributions: GitHubContributionData;
-  writing: HomeWritingItem[];
 };
 
 export const emptyContributions: GitHubContributionData = {
@@ -46,17 +45,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function isWritingItem(value: unknown): value is HomeWritingItem {
-  return (
-    isRecord(value) &&
-    typeof value.description === "string" &&
-    typeof value.formattedDate === "string" &&
-    typeof value.publishedAt === "string" &&
-    typeof value.slug === "string" &&
-    typeof value.title === "string"
-  );
-}
-
 function parseDate(value: unknown) {
   if (value instanceof Date && Number.isFinite(value.getTime())) {
     return value;
@@ -76,13 +64,11 @@ export function parseHomeData(value: unknown): HomeData | null {
   }
 
   const contributions = value.contributions;
-  if (!Array.isArray(value.writing) || !Array.isArray(contributions.columns)) {
+  if (!Array.isArray(contributions.columns)) {
     return null;
   }
 
-  const rawWriting = value.writing;
   const rawColumns = contributions.columns;
-  const writing = rawWriting.filter(isWritingItem);
   const columns = rawColumns.flatMap((column) => {
         if (!isRecord(column) || typeof column.bin !== "number") {
           return [];
@@ -115,7 +101,6 @@ export function parseHomeData(value: unknown): HomeData | null {
     : {};
 
   if (
-    writing.length !== rawWriting.length ||
     columns.length !== rawColumns.length ||
     typeof contributions.available !== "boolean" ||
     (typeof contributions.total !== "number" && contributions.total !== null)
@@ -130,6 +115,5 @@ export function parseHomeData(value: unknown): HomeData | null {
       counts,
       total: contributions.total,
     },
-    writing,
   };
 }

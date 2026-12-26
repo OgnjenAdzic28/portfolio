@@ -1,5 +1,6 @@
-import type { SoundName } from "cuelume";
+import { play, type SoundName } from "cuelume";
 import type { ComponentPropsWithRef } from "react";
+import { prefetchWriting } from "@/lib/writing-prefetch";
 import { Link, type LinkProps } from "react-router";
 
 type AudioLinkProps = ComponentPropsWithRef<"a"> & {
@@ -41,13 +42,22 @@ export function AudioLink({
     (download === undefined || download === false);
 
   if (shouldUseRouter && href !== undefined) {
+    const warm = href.startsWith("/writing") ? prefetchWriting : undefined;
     return (
       <Link
         data-cuelume-hover={resolvedHoverSound}
         data-cuelume-press={pressSound || undefined}
         data-cuelume-release={releaseSound || undefined}
-        data-cuelume-toggle={toggleSound || undefined}
-        onClick={onClick}
+        onMouseEnter={warm}
+        onFocus={warm}
+        onClick={(event) => {
+          onClick?.(event);
+          if (toggleSound && !event.defaultPrevented) {
+            // Starting the audio device can block the first tap. Let the
+            // router paint before synthesizing the click on internal links.
+            requestAnimationFrame(() => requestAnimationFrame(() => play(toggleSound)));
+          }
+        }}
         prefetch={prefetch ?? "intent"}
         ref={ref}
         target={target}

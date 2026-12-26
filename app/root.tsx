@@ -11,37 +11,22 @@ import { AudioLink } from "@/components/audio-link";
 import { RouteShell } from "@/components/route-shell";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
-import writingStylesCss from "@/components/writing.module.css?inline";
 import { socialLinks } from "@/lib/social-links";
-import instrumentSerifLatinExtUrl from "@fontsource/instrument-serif/files/instrument-serif-latin-ext-400-normal.woff2?url";
-import instrumentSerifLatinUrl from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import geistLatinUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import bodoniLatinUrl from "@fontsource/bodoni-moda/files/bodoni-moda-latin-400-normal.woff2?url";
 import type { Route } from "./+types/root";
 import appStylesUrl from "./app.css?url";
 
 const siteUrl = "https://ognjenadzic.com";
 const siteName = "Ognjen Adzic";
+const shareImage = `${siteUrl}/og-image.jpg?v=blue-hour`;
+const shareImageAlt =
+  "Ognjen Adzic, Founder at ArchiStella. A cargo ship off the Adriatic coast at dusk.";
 const description =
   "Ognjen Adzic is the founder of ArchiStella, software for fleet purchasing from the first request at sea to the final invoice. He also built Hush, Invokeable and Doorman.";
 const appStylesHref = appStylesUrl.replace(/\?t=\d+$/, "");
 const documentInit =
   "try{var s=localStorage.getItem('ognjen-theme');var t=s==='dark'||s==='light'?s:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}";
-const instrumentSerifFontFaces = `
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: normal;
-  font-display: block;
-  font-weight: 400;
-  src: url("${instrumentSerifLatinExtUrl}") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: normal;
-  font-display: block;
-  font-weight: 400;
-  src: url("${instrumentSerifLatinUrl}") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}`;
 
 const missingPageArt = String.raw`
              /\_/\          .--------------------------.
@@ -53,10 +38,6 @@ const missingPageArt = String.raw`
          /                                             \
         /_______________________________________________\
 `.trimEnd();
-
-export function loader() {
-  return { latestCommit: null };
-}
 
 export const meta: Route.MetaFunction = () => [
   { title: siteName },
@@ -72,15 +53,16 @@ export const meta: Route.MetaFunction = () => [
   { property: "og:url", content: siteUrl },
   { property: "og:site_name", content: siteName },
   { property: "og:type", content: "website" },
-  { property: "og:image", content: `${siteUrl}/og-image.jpg` },
+  { property: "og:image", content: shareImage },
   { property: "og:image:width", content: "1200" },
   { property: "og:image:height", content: "630" },
-  { property: "og:image:alt", content: siteName },
+  { property: "og:image:alt", content: shareImageAlt },
   { name: "twitter:card", content: "summary_large_image" },
   { name: "twitter:title", content: siteName },
   { name: "twitter:description", content: description },
   { name: "twitter:creator", content: "@OgnjenAdzic" },
-  { name: "twitter:image", content: `${siteUrl}/og-image.jpg` },
+  { name: "twitter:image", content: shareImage },
+  { name: "twitter:image:alt", content: shareImageAlt },
   { tagName: "link", rel: "canonical", href: siteUrl },
 ];
 
@@ -89,13 +71,13 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
   { rel: "icon", href: "/portfolio-icon.png", type: "image/png" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
-  {
+  ...[bodoniLatinUrl, geistLatinUrl].map((href) => ({
     rel: "preload",
-    href: instrumentSerifLatinUrl,
+    href,
     as: "font",
     type: "font/woff2",
-    crossOrigin: "anonymous",
-  },
+    crossOrigin: "anonymous" as const,
+  })),
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -106,8 +88,6 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
-        <style dangerouslySetInnerHTML={{ __html: instrumentSerifFontFaces }} />
-        <style dangerouslySetInnerHTML={{ __html: writingStylesCss }} />
         <script dangerouslySetInnerHTML={{ __html: documentInit }} />
       </head>
       <body className="min-h-full">
@@ -119,19 +99,19 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
-export default function App({ loaderData }: Route.ComponentProps) {
+export default function App() {
   return (
     <>
       <SiteChrome />
       <RouteShell>
         <Outlet />
       </RouteShell>
-      <SiteFooter latestCommit={loaderData.latestCommit} />
+      <SiteFooter />
     </>
   );
 }
 
-export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   if (notFound) {
@@ -194,7 +174,7 @@ export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
             </section>
           </main>
         </div>
-        <SiteFooter latestCommit={loaderData?.latestCommit ?? null} />
+        <SiteFooter />
       </>
     );
   }
@@ -212,7 +192,7 @@ export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
           </section>
         </main>
       </div>
-      <SiteFooter latestCommit={loaderData?.latestCommit ?? null} />
+      <SiteFooter />
     </>
   );
 }

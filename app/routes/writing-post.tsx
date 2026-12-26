@@ -1,3 +1,4 @@
+import { readPrefetchedWriting } from "@/lib/writing-prefetch";
 import { ArticleContent } from "@/components/article-content";
 import { AudioLink } from "@/components/audio-link";
 import { PageBackLink } from "@/components/page-back-link";
@@ -43,6 +44,12 @@ export const meta: Route.MetaFunction = ({ data }) => {
     { tagName: "link", rel: "canonical", href: canonical },
   ];
 };
+
+export async function clientLoader({ params, serverLoader }: Route.ClientLoaderArgs) {
+  const data = await readPrefetchedWriting();
+  const post = data?.posts.find((item) => item.slug === params.slug);
+  return post ? { post } : serverLoader();
+}
 
 export function headers() {
   return {

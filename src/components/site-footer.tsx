@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AsciiSeabed } from "@/components/ascii-ocean";
+import { AdriaticSea } from "@/components/adriatic-sea";
 import { AudioLink } from "@/components/audio-link";
 import { AudioToggle } from "@/components/audio-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -179,21 +179,13 @@ function LatestCommit({
   );
 }
 
-export function SiteFooter({
-  latestCommit,
-}: {
-  latestCommit: LatestCommitData | null;
-}) {
+export function SiteFooter() {
   const year = new Date().getFullYear();
-  const [resolvedCommit, setResolvedCommit] = useState(latestCommit);
+  const [resolvedCommit, setResolvedCommit] = useState<LatestCommitData | null>(null);
   const [commitFailed, setCommitFailed] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (latestCommit) {
-      return;
-    }
-
     const footer = footerRef.current;
 
     if (!footer) {
@@ -249,7 +241,7 @@ export function SiteFooter({
       window.removeEventListener("scroll", loadWhenRevealed);
       controller?.abort();
     };
-  }, [latestCommit]);
+  }, []);
 
   return (
     <footer className="site-footer" ref={footerRef}>
@@ -338,7 +330,7 @@ export function SiteFooter({
         </div>
       </div>
 
-      <AsciiSeabed />
+      <AdriaticSea footer />
     </footer>
   );
 }

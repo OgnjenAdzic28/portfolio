@@ -19,3 +19,24 @@ export function formatPostDate(date: string) {
     year: "numeric",
   }).format(new Date(date));
 }
+
+function cleanExcerpt(description: string) {
+  return description
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function toArchiveWriting(posts: SubstackPost[]) {
+  return posts.map((post) => ({
+    description: cleanExcerpt(post.description),
+    formattedDate: formatPostDate(post.publishedAt),
+    publishedAt: post.publishedAt,
+    slug: post.slug,
+    title: post.title,
+  }));
+}

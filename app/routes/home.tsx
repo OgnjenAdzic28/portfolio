@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 import { Await } from "react-router";
-import { AsciiSea } from "@/components/ascii-ocean";
+import { AdriaticSea } from "@/components/adriatic-sea";
 import { ProductMention } from "@/components/product-mentions";
 import { CharacterSwapText } from "@/components/character-swap-text";
 import { ContributionGraph } from "@/components/contribution-graph";
@@ -22,6 +22,7 @@ import {
 import { cloudflareEnvContext } from "@/lib/cloudflare-context";
 import { featuredShelfItems } from "@/lib/shelf";
 import { getSubstackPosts } from "@/lib/substack.server";
+import { readPrefetchedWriting, watchWriting } from "@/lib/writing-prefetch";
 import type { Route } from "./+types/home";
 
 const projects = [
@@ -72,7 +73,7 @@ type RevealStyle = CSSProperties & {
 };
 
 function revealStyle(index: number): RevealStyle {
-  return { "--reveal-delay": `${40 + index * 45}ms` };
+  return { "--reveal-delay": `${(index - 1) * 18}ms` };
 }
 
 export async function loader({ context }: Route.LoaderArgs) {
@@ -83,6 +84,11 @@ export async function loader({ context }: Route.LoaderArgs) {
     contributions: emptyContributions,
     writing: toHomeWriting(posts),
   };
+}
+
+export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
+  const data = await readPrefetchedWriting();
+  return data ? { contributions: emptyContributions, writing: data.recent } : serverLoader();
 }
 
 export function headers() {
@@ -145,7 +151,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <main className="site-shell page-reveal-root home-reveal-root" id="top">
-      <AsciiSea />
+      <AdriaticSea />
       <section className="hero editorial-section" aria-labelledby="intro-title">
         <header className="hero-heading reveal" style={revealStyle(1)}>
           <h1 id="intro-title">Hi, I&apos;m Ognjen Adzic</h1>
@@ -202,7 +208,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <p className="reveal" style={revealStyle(6)}>
             Between the two versions of ArchiStella, I co-founded{" "}
             <ProductMention
-              icon="/pingless-icon.svg"
+              icon="/pingless-icon.webp"
               label="Pingless"
               product="pingless"
             />
@@ -301,7 +307,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {writing.length > 0 ? (
         <>
-          <section className="editorial-section" id="writing">
+          <section className="editorial-section" id="writing" ref={watchWriting}>
             <header className="section-heading section-heading-with-link">
               <span>
                 <h2>Recent writing</h2>
@@ -314,6 +320,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <AudioLink
                   className="editorial-card article-card"
                   href={`/writing/${post.slug}`}
+                  prefetch="viewport"
                   key={post.slug}
                 >
                   <span className="card-copy">

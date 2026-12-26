@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { setEnabled } from "cuelume";
 import { useEffect, useSyncExternalStore } from "react";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -82,18 +81,10 @@ export function AudioToggle() {
           window.dispatchEvent(new Event(soundChangeEvent));
         }}
       >
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.span
-            animate={{ filter: "blur(0px)", opacity: 1, scale: 1 }}
-            className="site-footer-control-icon-wrap"
-            exit={{ filter: "blur(4px)", opacity: 0, scale: 0.25 }}
-            initial={{ filter: "blur(4px)", opacity: 0, scale: 0.25 }}
-            key={enabled ? "sound-on" : "sound-off"}
-            transition={{ bounce: 0, duration: 0.3, type: "spring" }}
-          >
-            <SoundIcon enabled={enabled} />
-          </motion.span>
-        </AnimatePresence>
+        <span className="site-footer-control-icon-wrap audio-toggle-icons">
+          <SoundIcon enabled />
+          <SoundIcon enabled={false} />
+        </span>
       </button>
     </Tooltip>
   );

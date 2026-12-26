@@ -1,13 +1,5 @@
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { useEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import { springValue, styleEffect, transformValue } from "motion";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type ShelfCoverInteractionProps = {
@@ -15,137 +7,113 @@ type ShelfCoverInteractionProps = {
   className?: string;
 };
 
-const coverSpring = {
-  damping: 28,
-  mass: 1,
-  stiffness: 400,
-};
+const coverSpring = { damping: 28, mass: 1, stiffness: 400 };
+const spotlightSpring = { damping: 4.1, mass: 0.2, stiffness: 26.7 };
 
-const spotlightSpring = {
-  damping: 4.1,
-  mass: 0.2,
-  stiffness: 26.7,
-};
+// Only covers the mouse actually enters need springs or compositor layers.
+function animateCover(cover: HTMLElement, spotlight: HTMLElement) {
+  const tilt = springValue<number>(0, coverSpring);
+  const turn = springValue<number>(0, coverSpring);
+  const scale = springValue<number>(1, coverSpring);
+  const x = springValue<number>(0, spotlightSpring);
+  const y = springValue<number>(0, spotlightSpring);
+  const opacity = springValue<number>(0, spotlightSpring);
+  const transform = transformValue(
+    () =>
+      `perspective(900px) rotateX(${tilt.get()}deg) rotateY(${turn.get()}deg) scale(${scale.get()})`,
+  );
+  const stopCover = styleEffect(cover, { transform });
+  const stopLight = styleEffect(spotlight, { x, y, opacity });
+
+  return {
+    move(event: PointerEvent) {
+      const bounds = cover.getBoundingClientRect();
+      const left = Math.min(Math.max(event.clientX - bounds.left, 0), bounds.width);
+      const top = Math.min(Math.max(event.clientY - bounds.top, 0), bounds.height);
+      tilt.set(6 - (12 * top) / bounds.height);
+      turn.set((12 * left) / bounds.width - 6);
+      x.set(left);
+      y.set(top);
+    },
+    enter() {
+      scale.set(1.08);
+      opacity.set(1);
+    },
+    leave() {
+      tilt.set(0);
+      turn.set(0);
+      scale.set(1);
+      opacity.set(0);
+    },
+    destroy() {
+      stopCover();
+      stopLight();
+      for (const value of [transform, tilt, turn, scale, x, y, opacity]) value.destroy();
+      cover.style.removeProperty("transform");
+      spotlight.style.opacity = "0";
+    },
+  };
+}
 
 export function ShelfCoverInteraction({
   children,
   className,
 }: ShelfCoverInteractionProps) {
-  const reduceMotion = useReducedMotion();
   const coverRef = useRef<HTMLSpanElement>(null);
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const scaleSource = useMotionValue(1);
-  const spotlightXSource = useMotionValue(0);
-  const spotlightYSource = useMotionValue(0);
-  const spotlightOpacitySource = useMotionValue(0);
-
-  const rotateX = useSpring(
-    useTransform(pointerY, [-0.5, 0.5], [6, -6]),
-    coverSpring,
-  );
-  const rotateY = useSpring(
-    useTransform(pointerX, [-0.5, 0.5], [-6, 6]),
-    coverSpring,
-  );
-  const scale = useSpring(scaleSource, coverSpring);
-  const spotlightX = useSpring(spotlightXSource, spotlightSpring);
-  const spotlightY = useSpring(spotlightYSource, spotlightSpring);
-  const spotlightOpacity = useSpring(
-    spotlightOpacitySource,
-    spotlightSpring,
-  );
-  const coverTransform = useMotionTemplate`perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(${scale})`;
-  const spotlightTransform = useMotionTemplate`translate3d(${spotlightX}px, ${spotlightY}px, 0)`;
+  const spotlightRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!coverRef.current) {
-      return;
-    }
-
     const cover = coverRef.current;
-    const interactionRoot =
-      cover.closest<HTMLElement>("[data-shelf-interaction-root]") ?? cover;
+    const spotlight = spotlightRef.current;
+    if (!cover || !spotlight) return;
+    const root = cover.closest<HTMLElement>("[data-shelf-interaction-root]") ?? cover;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let active: ReturnType<typeof animateCover> | undefined;
 
-    function updatePointer(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || reduceMotion) {
-        return;
-      }
-
-      const bounds = cover.getBoundingClientRect();
-      const x = Math.min(Math.max(event.clientX - bounds.left, 0), bounds.width);
-      const y = Math.min(Math.max(event.clientY - bounds.top, 0), bounds.height);
-
-      pointerX.set(x / bounds.width - 0.5);
-      pointerY.set(y / bounds.height - 0.5);
-      spotlightXSource.set(x);
-      spotlightYSource.set(y);
-    }
-
-    function handlePointerEnter(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || reduceMotion) {
-        return;
-      }
-
-      scaleSource.set(1.08);
-      spotlightOpacitySource.set(1);
-      updatePointer(event);
-    }
-
-    function resetPointer() {
-      pointerX.set(0);
-      pointerY.set(0);
-      scaleSource.set(1);
-      spotlightOpacitySource.set(0);
-    }
-
-    interactionRoot.addEventListener("pointercancel", resetPointer);
-    interactionRoot.addEventListener("pointerenter", handlePointerEnter);
-    interactionRoot.addEventListener("pointerleave", resetPointer);
-    interactionRoot.addEventListener("pointermove", updatePointer);
-
-    return () => {
-      interactionRoot.removeEventListener("pointercancel", resetPointer);
-      interactionRoot.removeEventListener("pointerenter", handlePointerEnter);
-      interactionRoot.removeEventListener("pointerleave", resetPointer);
-      interactionRoot.removeEventListener("pointermove", updatePointer);
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || reduced.matches) return;
+      active ??= animateCover(cover, spotlight);
+      active.enter();
+      active.move(event);
     };
-  }, [
-    pointerX,
-    pointerY,
-    reduceMotion,
-    scaleSource,
-    spotlightOpacitySource,
-    spotlightXSource,
-    spotlightYSource,
-  ]);
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") active?.move(event);
+    };
+    const leave = () => active?.leave();
+    const reset = () => {
+      active?.destroy();
+      active = undefined;
+    };
+    root.addEventListener("pointerenter", enter);
+    root.addEventListener("pointermove", move);
+    root.addEventListener("pointerleave", leave);
+    root.addEventListener("pointercancel", leave);
+    reduced.addEventListener("change", reset);
+    return () => {
+      root.removeEventListener("pointerenter", enter);
+      root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerleave", leave);
+      root.removeEventListener("pointercancel", leave);
+      reduced.removeEventListener("change", reset);
+      reset();
+    };
+  }, []);
 
   return (
-    <motion.span
+    <span
       aria-hidden="true"
       className={cn(
         "shelf-cover-interaction relative block [transform-style:preserve-3d]",
         className,
       )}
       ref={coverRef}
-      style={{
-        transform: reduceMotion ? "none" : coverTransform,
-        willChange: reduceMotion ? "auto" : "transform",
-      }}
     >
       {children}
       <span className="shelf-cover-spotlight pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[4px]">
-        <motion.span
-          className="absolute left-0 top-0 block"
-          style={{
-            opacity: reduceMotion ? 0 : spotlightOpacity,
-            transform: reduceMotion ? "none" : spotlightTransform,
-            willChange: reduceMotion ? "auto" : "transform, opacity",
-          }}
-        >
+        <span ref={spotlightRef} className="absolute left-0 top-0 block opacity-0">
           <span className="block size-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-2xl mix-blend-screen" />
-        </motion.span>
+        </span>
       </span>
-    </motion.span>
+    </span>
   );
 }
