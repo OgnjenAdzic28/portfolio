@@ -448,16 +448,6 @@ export function SiteChrome() {
           </AudioLink>
           <span className="navigation-links" style={{ textTransform: "none" }}>
             <AudioLink
-              aria-current={wroteIsActive ? "page" : undefined}
-              href="/writing"
-              prefetch={headerVisible ? "render" : "none"}
-              style={wroteIsActive ? activeNavLinkStyle : undefined}
-            >
-              {wroteIsActive ? <ActiveNavDot /> : null}
-              Wrote
-            </AudioLink>
-            <PixelSeparator />
-            <AudioLink
               aria-current={builtIsActive ? "location" : undefined}
               href="/#work"
               onClick={() => {
@@ -467,6 +457,16 @@ export function SiteChrome() {
             >
               {builtIsActive ? <ActiveNavDot /> : null}
               Built
+            </AudioLink>
+            <PixelSeparator />
+            <AudioLink
+              aria-current={wroteIsActive ? "page" : undefined}
+              href="/writing"
+              prefetch={headerVisible ? "render" : "none"}
+              style={wroteIsActive ? activeNavLinkStyle : undefined}
+            >
+              {wroteIsActive ? <ActiveNavDot /> : null}
+              Wrote
             </AudioLink>
             <PixelSeparator />
             <AudioLink

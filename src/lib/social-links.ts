@@ -1,3 +1,5 @@
+export const emailHref = "mailto:oginjo28@gmail.com";
+
 export const socialLinks = [
   {
     href: "https://x.com/OgnjenAdzic",
@@ -25,7 +27,7 @@ export const socialLinks = [
     note: "longer thoughts that needed more room",
   },
   {
-    href: "mailto:oginjo28@gmail.com",
+    href: emailHref,
     label: "email:",
     note: "for anything that needs a real reply",
   },
