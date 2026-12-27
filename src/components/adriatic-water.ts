@@ -111,5 +111,5 @@ export function createWater() {
     return sea;
   }
 
-  return { draw, stir: ripples.stir, lift: ripples.lift };
+  return { draw, stir: ripples.stir, lift: ripples.lift, settle: ripples.settle };
 }

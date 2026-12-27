@@ -79,7 +79,15 @@ export function createRipples() {
     return peak;
   }
 
+  function settle() {
+    for (const field of [height, velocity, acceleration]) field.fill(0);
+    awake = false;
+  }
+
   return {
+    /** Flattens the water at once, for the still picture. */
+    settle,
+
     /** Drags the pointer across the water, in scene pixels below the horizon. */
     stir(x: number, y: number, time: number) {
       const next = { x: x / cell, z: rowAt(y), time };
@@ -111,10 +119,7 @@ export function createRipples() {
       const steps = Math.max(1, Math.round(elapsed * 60));
       let peak = 0;
       for (let i = 0; i < steps; i++) peak = step(elapsed / steps);
-      if (peak < 0.03) {
-        for (const field of [height, velocity, acceleration]) field.fill(0);
-        awake = false;
-      }
+      if (peak < 0.03) settle();
       return awake;
     },
 

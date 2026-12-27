@@ -27,6 +27,12 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     const lift = () => water?.lift();
 
     const animate = (now: number) => {
+      // A frame can see the preference change first, and then Chromium skips its
+      // event. Draw the calm still rather than stopping on a stirred sea.
+      if (now > 0 && reducedMotion.matches) {
+        sync();
+        return;
+      }
       if (!water) {
         water = createWater();
         if (!footer) {
@@ -49,6 +55,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       cancelAnimationFrame(frame);
       if (visible && !document.hidden) {
         if (reducedMotion.matches) {
+          water?.settle();
           animate(0);
         } else {
           frame = requestAnimationFrame(animate);
