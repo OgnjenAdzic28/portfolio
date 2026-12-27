@@ -2,74 +2,64 @@
 
 oginjo28@gmail.com | ognjenadzic.com | github.com/OgnjenAdzic28 | linkedin.com/in/ognjenadzic
 
-I build tools that make AI agents reliable, from computer use to checking what an agent actually changed. Most of them started because I needed them myself.
-
 ## Experience
 
-### Invokeable (Jul 2026 - Present)
+### ArchiStella | Co-Founder | Nov 2026 - Present
 
-*Founder*
+- Led the rebuild of ArchiStella as an agent-native procurement platform for shipping companies. Crews, buyers, suppliers and finance teams track the same order from request to payment.
+- Built an AI agent that converts crew photos into parts requests, finds suppliers at the next port and compares quotes by cost and delivery date. Buyers approve its single or split order recommendations.
+- Automated invoice checks against purchase orders and signed delivery records, flagging about $5,000 in overcharges for one shipowner in three weeks.
+- Won second place and $5,000 at Horowitz Andreessen Academy's SideQuest Sundays W26 hackathon.
 
-- Make your software agent ready. Invokeable tests complete customer journeys that AI agents run inside a product, verifies the resulting product state, and catches unsafe or duplicated side effects.
-- Built solo end to end: web app, CLI, connectors, agent adapters and an AI gateway, in TypeScript on Convex and Cloudflare (Workers, Sandbox, Playwright), with WorkOS auth, Stripe billing and OpenTelemetry tracing.
-- Launching soon and onboarding first design partners. Selected for Google for Startups Immersion EMEA (Phase 1), 2026.
+### Invokeable | Founder | Jul 2026 - Present
 
-### gnt (Aug 2026 - Present)
+- Built a platform that tests AI agents on real customer workflows. Independent agents verify what changed in the product and catch failures like duplicate refunds after a retry.
+- Automated regression testing with a workflow that proposes code changes and reruns failed cases to verify each fix.
 
-*Core Contributor*
+### PennyOne | Co-Founder | 2025 - 2026
 
-- Git-native rules layer for AI agents: every rule is a file, reviewed and merged like code. Landed CLI diagnostics, editor integration guides, CI fixes and test coverage.
+- Created a proactive AI assistant that flagged stalled conversations and missed commitments across Gmail, Google Calendar and documents, drafting follow-ups and schedule changes for approval.
 
-### PennyOne (2025 - 2026)
+### Pingless | Co-Founder | 2025 - 2026
 
-*Co-Founder*
+- Delivered client web apps and AI tools, including the Next.js site and CMS for Maritime@Penn, Penn’s first maritime club.
 
-- Built a proactive inbox agent that triaged email, drafted replies in the user's voice, handled scheduling, and waited for approval on anything important.
+### ArchiStella | Co-Founder | 2023 - 2025
 
-### Pingless (2025 - 2026)
+- Designed and built a B2B marketplace for ship supplies. Grew the beta to 60 shipping companies, 150+ suppliers and 50,000+ products. Reached the Techstars Chicago final interview.
 
-*Co-Founder*
+## Open Source Projects
 
-- Agency building AI tools and web apps for paying clients in TypeScript, React, Next.js and Convex, including the official site for the first Maritime Club at UPenn.
+### Hush | Creator & Lead Developer | Nov 2026 - Present
 
-### ArchiStella (2023 - 2025)
+- Built Hush, a Rust engine for background AI computer use on macOS and Linux. Ran 10 agents across 10 apps concurrently on one Mac without changing focus, moving the pointer or using the clipboard.
+- Fastest of five tools tested on one Mac. Hush’s median read-click-type-read cycle took 178 ms, 3.7× faster than Vercel’s agent-desktop and 6.4× faster than cua-driver.
+- Used accessibility events to send agents only what changed.
+- Passed all 24 trials with Claude Opus 5.5 on an adapted version of Cua Driver Bench v2 without interrupting users. Separately tested Claude Opus 5.6 and GPT-6.3 Astra on the same eight tasks.
+- Shipped Hush Voice for macOS to start, pause and redirect parallel Codex, Claude and Gemini tasks by voice.
+- Using local speech recognition, Hush Voice clicked correctly on 24/24 spoken commands versus Skydive’s 22/24. Median click time on those 22 was 373 ms versus 1,040 ms.
 
-*Co-Founder*
+### gnt | Core Contributor | Aug 2026 - Present
 
-- Built a B2B marketplace for maritime procurement with quoting, messaging and ERP inventory sync, starting at 13 with no prior coding experience.
-- Reached 60 shipping companies, 150+ suppliers and 50,000+ products in beta. Techstars Chicago 2024 finalist.
+- Shipped gnt doctor with the maintainer to diagnose setup failures. Added a Docker demo for agent policy checks plus authentication and rule synchronization tests.
+- Fixed contributor CI timeouts by running 79 test files in isolated processes.
 
-## Projects
+### Agent Workflow Benchmark | Jul 2026
 
-### Hush (2026)
+- Designed 30 TypeScript scenarios testing agent memory, privacy, prompt injection and approval rules.
 
-Rust, MCP, Desktop Automation
+### Autonomous Perception Lab | Jul 2026
 
-- The fastest computer use for AI agents. Drives any desktop app in the background at 178 ms per action, so agents work without taking over the screen. Open source.
+- Combined YOLO detection, LiDAR depth and object tracking on KITTI data. Wrote a Rust replay parser.
 
-### Doorman (2026)
+### Maritime Perception MVP | Jul 2026
 
-Swift, SwiftUI, Accessibility APIs
+- Trained a PyTorch model to segment sky, water and obstacles. Built vessel tracking and synthetic radar in Python.
 
-- Mac app that keeps apps and AI agents from stealing focus: agent-opened windows go to a side lane until you look, with one shortcut to pause every agent. Shipped as a free public beta.
+## Technical Skills
 
-### Agent Workflow Benchmark (2026)
-
-TypeScript, Node.js, React
-
-- Benchmark for agents doing real chores across email, calendar, tasks, memory and approvals, including prompt injection and approval-boundary tests, with a dashboard for inspecting traces.
-
-### Maritime and Autonomous Driving Perception (2026)
-
-Python, PyTorch, YOLO, Rust
-
-- Built for fun: vessel detection and tracking, and a KITTI-verified driving pipeline with LiDAR depth.
-
-## Skills
-
-- **Languages:** TypeScript, Rust, Python, Swift
-- **Agents:** MCP servers, tool calling, computer use, browser automation, evals and tracing, approval gates
-- **Platform:** React, Next.js, Node.js, Bun, Convex, Cloudflare Workers, Vercel AI SDK, WorkOS, Stripe, OpenTelemetry, Vitest
-- **Workflow:** parallel agents with one small PR per change, CI and automated review on every PR, testing by real use
-- **Spoken:** English and Croatian (native), German and Mandarin (working)
-- **Education:** High school student
+- **Programming** TypeScript, JavaScript, Rust, Python, Swift
+- **Web & Backend** React, Next.js, Node.js, PostgreSQL, Convex, REST APIs, Docker, Cloudflare Workers
+- **Engineering** Database design, API development, performance optimization, CI/CD, automated testing
+- **AI & Systems** AI agents, LLMs, agent evaluation, Model Context Protocol (MCP), PyTorch, computer vision
+- **Spoken Languages** English (native), Croatian (native), German, Mandarin Chinese

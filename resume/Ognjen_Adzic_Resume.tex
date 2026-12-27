@@ -1,173 +1,103 @@
-%-------------------------
-% Resume in LaTeX
-% Author: Ognjen Adzic
-% Styling aligned with Luka Adzic's resume template
-%-------------------------
-
-\documentclass[letterpaper,11pt]{article}
-
-\usepackage{latexsym}
-\usepackage[empty]{fullpage}
-\usepackage{titlesec}
-\usepackage{marvosym}
-\usepackage[usenames,dvipsnames]{color}
+% Build the one-page resume with npm run build:resume.
+\documentclass[letterpaper,10pt]{article}
+\usepackage[letterpaper,left=37bp,right=37bp,top=29bp,bottom=26bp]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}[Ligatures=NoCommon]}{\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,Ligatures=NoCommon]}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
-\usepackage{fancyhdr}
-\usepackage[english]{babel}
-\usepackage{tabularx}
-\usepackage{iftex}
-
-% Preserve a searchable Unicode text layer with either pdfLaTeX or XeTeX/Tectonic.
-\ifPDFTeX
-  \input{glyphtounicode}
-  \pdfgentounicode=1
-\else
-  % Force the same Computer Modern font family used by the reference PDF.
-  \usepackage[OT1]{fontenc}
-  \renewcommand{\rmdefault}{cmr}
-\fi
-
-\hypersetup{
-  pdftitle={Ognjen Adzic Resume},
-  pdfauthor={Ognjen Adzic},
-  pdfsubject={Resume},
-  pdfkeywords={TypeScript, JavaScript, WebExtensions, Browser, Rust, AI Agents, MCP}
-}
-
-\pagestyle{fancy}
-\fancyhf{}
-\fancyfoot{}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-
-\addtolength{\oddsidemargin}{-0.5in}
-\addtolength{\evensidemargin}{-0.5in}
-\addtolength{\textwidth}{1in}
-\addtolength{\topmargin}{-0.5in}
-\addtolength{\textheight}{1.0in}
-
-\urlstyle{same}
-\raggedbottom
+\hypersetup{pdftitle={Ognjen Adzic Resume},pdfauthor={Ognjen Adzic},pdflang={en-US}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
 \raggedright
-\setlength{\tabcolsep}{0in}
-
-\titleformat{\section}{
-  \vspace{-4pt}\scshape\raggedright\large
-}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
-
-\newcommand{\resumeItem}[1]{
-  \item\small{{#1 \vspace{-2pt}}}
-}
-
-\newcommand{\resumeSubheading}[4]{
-  \vspace{-2pt}\item
-    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
-      \textbf{#1} & #2 \\
-      \textit{\small #3} & \textit{\small #4} \\
-    \end{tabular*}\vspace{-7pt}
-}
-
-\newcommand{\resumeProjectHeading}[2]{
-  \item
-    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
-      \small #1 & #2 \\
-    \end{tabular*}\vspace{-7pt}
-}
-
-\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
-\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in,label={}]}
-\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
-\newcommand{\resumeItemListStart}{\begin{itemize}}
-\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\raggedbottom
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlist[itemize]{label=•,leftmargin=14bp,labelsep=6bp,topsep=0.5bp,partopsep=0pt,parsep=0pt,itemsep=0.5bp}
+\newcommand{\heading}[1]{\par\vspace{5bp}{\fontsize{13bp}{15bp}\selectfont\bfseries #1\par}\vspace{1bp}\hrule height .45bp\vspace{1.5bp}}
+\newcommand{\sep}{\hspace{4bp}|\hspace{4bp}}
+\newcommand{\entry}[3][11.5]{\par\vspace{3.5bp}{\fontsize{#1bp}{13.5bp}\selectfont\bfseries #2}\sep #3\par}
+\newcommand{\contact}[2]{\href{#1}{\underline{#2}}}
+\newcommand{\skill}[2]{\textbf{#1}\quad #2\par}
 
 \begin{document}
+\fontsize{10.5bp}{12bp}\selectfont
+% Keep word boundaries visible to text extractors even in narrow lines.
+\spaceskip=3.25bp\relax
+\frenchspacing
+{\fontsize{24bp}{27bp}\selectfont\bfseries Ognjen Adzic\par}\vspace{2bp}
+\contact{mailto:oginjo28@gmail.com}{oginjo28@gmail.com}\sep
+\contact{https://ognjenadzic.com}{ognjenadzic.com}\sep
+\contact{https://github.com/OgnjenAdzic28}{github.com/OgnjenAdzic28}\sep
+\contact{https://www.linkedin.com/in/ognjenadzic}{linkedin.com/in/ognjenadzic}
 
-\begin{center}
-  \textbf{\Huge \scshape Ognjen Adzic} \\ \vspace{1pt}
-  \small
-  \href{mailto:oginjo28@gmail.com}{\underline{oginjo28@gmail.com}} $|$
-  \href{https://ognjenadzic.com}{\underline{ognjenadzic.com}} $|$
-  \href{https://github.com/OgnjenAdzic28}{\underline{github.com/OgnjenAdzic28}} $|$
-  \href{https://www.linkedin.com/in/ognjenadzic}{\underline{linkedin.com/in/ognjenadzic}}
-\end{center}
-
-\section{Experience}
-\resumeSubHeadingListStart
-  \resumeSubheading
-    {Invokeable}{Jul 2026 - Present}
-    {Founder}{}
-    \resumeItemListStart
-      \resumeItem{Agents are the new customers. Invokeable checks they actually got it done. A crew of AI agents on different models runs real customer journeys, then checks the real product state to see if the job was really done.}
-      \resumeItem{Catches duplicated or unsafe side effects (for example a retried refund that pays out twice) and keeps the evidence needed to reproduce a failure and prove the fix.}
-    \resumeItemListEnd
-
-  \resumeSubheading
-    {gnt}{Aug 2026 - Present}
-    {Core Contributor}{}
-    \resumeItemListStart
-      \resumeItem{Core contributor to gnt, a rules layer for agents. It checks every action an agent wants to take against a company's rules before the agent can do it.}
-    \resumeItemListEnd
-
-  \resumeSubheading
-    {PennyOne}{2025 - 2026}
-    {Co-Founder}{}
-    \resumeItemListStart
-      \resumeItem{A proactive inbox agent that handled email and scheduling, wrote replies in the user's voice, and needed approval for anything important.}
-    \resumeItemListEnd
-
-  \resumeSubheading
-    {Pingless}{2025 - 2026}
-    {Co-Founder}{}
-    \resumeItemListStart
-      \resumeItem{An agency building AI tools and web apps for clients, including the official site for the first maritime club at UPenn.}
-    \resumeItemListEnd
-
-  \resumeSubheading
-    {ArchiStella}{2023 - 2025}
-    {Co-Founder}{}
-    \resumeItemListStart
-      \resumeItem{Basically Amazon for ship supplies. Started it in WordPress before I was 14 and grew it into a B2B marketplace with quoting, messaging and ERP inventory sync.}
-      \resumeItem{Reached about 60 shipping companies, 150+ suppliers and 50,000+ products in beta. Reached the final committee interview at Techstars Chicago (application rated 19/20).}
-    \resumeItemListEnd
-\resumeSubHeadingListEnd
-
-\section{Projects}
-\resumeSubHeadingListStart
-  \resumeProjectHeading
-    {\textbf{\href{https://github.com/OgnjenAdzic28/hush}{Hush}}}{Nov 2026}
-    \resumeItemListStart
-      \resumeItem{The fastest computer use for AI agents. An agent reads and drives any desktop app in the background while the user keeps working: one read, click, type, read round takes 178 ms, against 653 ms for the next fastest tool.}
-      \resumeItem{Never steals focus, moves the pointer or touches the clipboard. Answers from the app's accessibility events instead of fixed waits, sends agents only diffs, and its whole tool list costs 972 tokens.}
-    \resumeItemListEnd
-
-  \resumeProjectHeading
-    {\textbf{\href{https://github.com/OgnjenAdzic28/agent-workflow-benchmark}{Agent {W}ork{f}low Benchmark}}}{Jul 2026}
-    \resumeItemListStart
-      \resumeItem{Benchmark suite for agents on email, calendar, task, memory, privacy, prompt injection, approval boundaries, latency and trace quality, with a CLI and a React dashboard for inspecting results.}
-    \resumeItemListEnd
-
-  \resumeProjectHeading
-    {\textbf{\href{https://github.com/OgnjenAdzic28/autonomous-perception-lab}{Autonomous Perception Lab}}}{Jul 2026}
-    \resumeItemListStart
-      \resumeItem{CPU-friendly autonomous driving perception pipeline with real KITTI verification, sparse LiDAR depth projection, multi-object tracking, metrics, BEV visualization and a Rust replay parser.}
-    \resumeItemListEnd
-
-  \resumeProjectHeading
-    {\textbf{\href{https://github.com/OgnjenAdzic28/maritime-perception-mvp}{Maritime Perception MVP}}}{Jul 2026}
-    \resumeItemListStart
-      \resumeItem{Water, sky and obstacle segmentation, vessel detection and tracking, and synthetic radar modeling, with CPU inference benchmarks and an interactive Gradio demo.}
-    \resumeItemListEnd
-\resumeSubHeadingListEnd
-
-\section{Technical Skills}
-\begin{itemize}[leftmargin=0.15in,label={}]
-  \small{\item{
-    \textbf{Languages}{: TypeScript, JavaScript, Rust, Python, Swift} \\
-    \textbf{Web \& Backend}{: React, Node.js, Vite, Bun, esbuild, Convex, Cloudflare, REST APIs, auth, CI} \\
-    \textbf{AI}{: Claude Code, Codex, agent harnesses, review agents, evals, MCP servers, PyTorch, computer vision} \\
-    \textbf{Spoken Languages}{: English (native), Croatian (native), German, Mandarin Chinese}
-  }}
+\heading{Experience}
+\entry[12.5]{\href{https://archistella.app}{ArchiStella}}{\textit{Co-Founder}\sep Nov 2026 - Present}
+\begin{itemize}[itemsep=0.9bp]
+  \item Led the rebuild of ArchiStella as an agent-native procurement platform for shipping companies. Crews, buyers, suppliers and finance teams track the same order from request to payment.
+  \item Built an AI agent that converts crew photos into parts requests, finds suppliers at the next port and compares quotes by cost and delivery date. Buyers approve its single or split order recommendations.
+  \item Automated invoice checks against purchase orders and signed delivery records, flagging \textbf{about \$5,000 in overcharges} for one shipowner in three weeks.
+  \item \href{https://www.linkedin.com/feed/update/urn:li:share:7541515555044933632/}{\textbf{Won second place and \$5,000}} at Horowitz Andreessen Academy\textquotesingle{}s SideQuest Sundays W26 hackathon.
 \end{itemize}
 
+\entry{\href{https://invokeable.com}{Invokeable}}{\textit{Founder}\sep Jul 2026 - Present}
+\begin{itemize}
+  \item Built a platform that tests AI agents on real customer workflows. Independent agents verify what changed in the product and catch failures like duplicate refunds after a retry.
+  \item Automated regression testing with a workflow that proposes code changes and reruns failed cases to verify each fix.
+\end{itemize}
+
+\entry{\href{https://www.pennyone.app/}{PennyOne}}{\textit{Co-Founder}\sep 2025 - 2026}
+\begin{itemize}
+  \item Created a proactive AI assistant that flagged stalled conversations and missed commitments across Gmail, Google Calendar and documents, drafting follow-ups and schedule changes for approval.
+\end{itemize}
+
+\entry{Pingless}{\textit{Co-Founder}\sep 2025 - 2026}
+\begin{itemize}
+  \item Delivered client web apps and AI tools, including the Next.js site and CMS for \href{https://pennmaritime.club/}{Maritime@Penn}, Penn’s first maritime club.
+\end{itemize}
+
+\entry{ArchiStella}{\textit{Co-Founder}\sep 2023 - 2025}
+\begin{itemize}
+  \item Designed and built a B2B marketplace for ship supplies. Grew the beta to \textbf{60 shipping companies}, \textbf{150+ suppliers} and 50,000+ products. Reached the \textbf{Techstars Chicago} final interview.
+\end{itemize}
+
+
+\heading{Open Source Projects}
+\entry[12.5]{\href{https://github.com/OgnjenAdzic28/hush}{Hush}}{\textit{Creator \& Lead Developer}\sep Nov 2026 - Present}
+\begin{itemize}[itemsep=0.9bp]
+  \item Built Hush, a Rust engine for background AI computer use on macOS and Linux. Ran \textbf{10 agents across 10 apps} concurrently on one Mac without changing focus, moving the pointer or using the clipboard.
+  \item \href{https://github.com/OgnjenAdzic28/hush/blob/main/docs/comparison.md}{\textbf{Fastest of five tools tested}} on one Mac. Hush’s median read-click-type-read cycle took \textbf{178 ms}, 3.7× faster than Vercel’s agent-desktop and 6.4× faster than cua-driver.
+  \item Used accessibility events to send agents only what changed.
+  \item \href{https://github.com/OgnjenAdzic28/hush/blob/main/docs/benchmark.md}{\textbf{Passed all 24 trials}} with Claude Opus 5.5 on an adapted version of Cua Driver Bench v2 without interrupting users. Separately tested Claude Opus 5.6 and GPT-6.3 Astra on the same eight tasks.
+  \item Shipped \href{https://github.com/OgnjenAdzic28/hush/tree/main/mac}{\textbf{Hush Voice}} for macOS to start, pause and redirect parallel Codex, Claude and Gemini tasks by voice.
+  \item Using local speech recognition, Hush Voice clicked correctly on \textbf{24/24 spoken commands} versus Skydive’s 22/24. Median click time on those 22 was \textbf{373 ms} versus 1,040 ms.
+\end{itemize}
+
+\entry{\href{https://github.com/gnt-ai/gnt}{gnt}}{\textit{Core Contributor}\sep Aug 2026 - Present}
+\begin{itemize}
+  \item Shipped \href{https://github.com/gnt-ai/gnt/pull/126}{gnt doctor} with the maintainer to diagnose setup failures. Added a Docker demo for agent policy checks plus authentication and rule synchronization tests.
+  \item Fixed contributor \href{https://github.com/gnt-ai/gnt/pull/169}{CI timeouts} by running 79 test files in isolated processes.
+\end{itemize}
+
+\entry{\href{https://github.com/OgnjenAdzic28/agent-workflow-benchmark}{Agent Workflow Benchmark}}{Jul 2026}
+\begin{itemize}
+  \item Designed 30 TypeScript scenarios testing agent memory, privacy, prompt injection and approval rules.
+\end{itemize}
+
+\entry{\href{https://github.com/OgnjenAdzic28/autonomous-perception-lab}{Autonomous Perception Lab}}{Jul 2026}
+\begin{itemize}
+  \item Combined YOLO detection, LiDAR depth and object tracking on KITTI data. Wrote a Rust replay parser.
+\end{itemize}
+
+\entry{\href{https://github.com/OgnjenAdzic28/maritime-perception-mvp}{Maritime Perception MVP}}{Jul 2026}
+\begin{itemize}
+  \item Trained a PyTorch model to segment sky, water and obstacles. Built vessel tracking and synthetic radar in Python.
+\end{itemize}
+
+\heading{Technical Skills}
+\skill{Programming}{TypeScript, JavaScript, Rust, Python, Swift}
+\skill{Web \& Backend}{React, Next.js, Node.js, PostgreSQL, Convex, REST APIs, Docker, Cloudflare Workers}
+\skill{Engineering}{Database design, API development, performance optimization, CI/CD, automated testing}
+\skill{AI \& Systems}{AI agents, LLMs, agent evaluation, Model Context Protocol (MCP), PyTorch, computer vision}
+\skill{Spoken Languages}{English (native), Croatian (native), German, Mandarin Chinese}
 \end{document}
