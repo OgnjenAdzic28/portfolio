@@ -3501,10 +3501,19 @@ html[data-theme="dark"] .theme-toggle-icon-light {
 
 .adriatic-frame canvas {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   width: 100%;
   height: auto;
+}
+
+/* The gradient stands in for the sea until the GPU draws it, or if it can't. */
+.adriatic-frame .adriatic-water {
+  top: auto;
+  bottom: 0;
+  height: calc(100% * 290 / 724);
+  background: linear-gradient(#1c2646, #041834 40%, #000f23);
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {

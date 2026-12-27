@@ -3,7 +3,9 @@
 export const width = 2172;
 export const horizon = 434;
 export const depth = 290;
-const shipX = 1491;
+// The coast runs on behind the water so that no seam shows at the horizon.
+export const overlap = 8;
+export const shipX = 1491;
 export const lamps = [1408, 1566];
 
 export function swellPhase(x: number, time: number) {
@@ -230,6 +232,16 @@ export function paintCoast(ctx: Brush) {
   ]);
   ctx.fillRect(0, 0, width, horizon);
 
+  ctx.fillStyle = gradient(
+    ctx,
+    [
+      [0, "#282e4b"],
+      [1, "#041c46"],
+    ],
+    true,
+  );
+  ctx.fillRect(0, horizon, width, overlap);
+
   // Fine fixed grain breaks up gradient bands without sparkling between frames.
   const tile = document.createElement("canvas");
   tile.width = tile.height = 192;
@@ -251,10 +263,11 @@ export function paintCoast(ctx: Brush) {
 const hull = "M-108 -21 L-61 -18 L64 -17 L108 -18 L107 -6 Q105 2 93 5 H-105 V-3 H-98 Z";
 const bridge = "M61 -16 V-40 H58 V-43 H81 L88 -35 L90 -29 H101 V-16 Z";
 
-export function paintShip(ctx: Brush, time: number, lights: number[]) {
-  // The hull follows the long swell with a slight lag, filtering out chop.
-  const bow = Math.sin(swellPhase(shipX - 90, time - 0.3));
-  const stern = Math.sin(swellPhase(shipX + 90, time - 0.3));
+export function paintShip(ctx: Brush, time: number, lights: number[], wake = [0, 0]) {
+  // The hull follows the long swell with a slight lag, filtering out chop. Waves
+  // from the pointer rock it once they arrive.
+  const bow = Math.sin(swellPhase(shipX - 90, time - 0.3)) + wake[0];
+  const stern = Math.sin(swellPhase(shipX + 90, time - 0.3)) + wake[1];
   const pitch = (stern - bow) * 0.009;
   const lift = (bow + stern) * 1.6 + 0.45 * Math.sin(time * 2.1);
   ctx.save();
