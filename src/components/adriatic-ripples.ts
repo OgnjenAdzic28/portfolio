@@ -1,17 +1,20 @@
-import { depth, width } from "./adriatic-scene";
+import { depth, shipX, width } from "./adriatic-scene";
 
-// The pointer pushes on a height field lying flat on the sea. Its rows bunch up
+// Pointer waves live on a height field lying flat on the sea. Its rows bunch up
 // toward the horizon like the swells do, so round ripples foreshorten correctly.
-export const cell = 12;
-const perspective = 78;
+export const cell = 8;
+export const perspective = 117;
 export const cols = Math.ceil(width / cell) + 1;
-const rows = Math.ceil(Math.log(8) * perspective) + 2;
+export const rows = Math.ceil(Math.log(8) * perspective) + 2;
 
-const speed = 260; // Squared speed of the longest waves, in cells per second.
-const dispersion = 1.4; // Short waves trail long ones, which fans out the wake.
-const drag = 0.8;
-const viscosity = 0.8;
-const reach = 8; // Cells around the pointer that feel its push.
+// Water waves disperse: gravity moves long ones faster, while surface tension
+// speeds up the shortest. That turns one splash into a train of rings.
+const gravity = 580; // Squared speed of the longest waves, in cells per second.
+const tension = 60;
+const inertia = 2.2; // Water below the surface that short waves drag along.
+const drag = 0.65;
+const viscosity = 2;
+const shore = 12; // Open water has no walls: waves fade out over these cells.
 
 const rowAt = (y: number) => Math.log(1 + (y / depth) * 7) * perspective;
 
@@ -19,72 +22,115 @@ export function createRipples() {
   const height = new Float32Array(cols * rows);
   const velocity = new Float32Array(cols * rows);
   const acceleration = new Float32Array(cols * rows);
+  const curvature = new Float32Array(cols * rows);
   let pointer: { x: number; z: number; time: number } | undefined;
   let awake = false;
+  // Only this part of the sea is moving. It follows the waves as they spread.
+  let left = cols;
+  let right = 0;
+  let far = rows;
+  let near = 0;
 
   // The curvature of a soft bump sums to nothing: what sinks under the pointer
   // rises around it, and the sea keeps its level.
-  function press(x: number, z: number, impulse: number) {
-    const left = Math.max(1, Math.ceil(x - reach));
-    const right = Math.min(cols - 2, Math.floor(x + reach));
-    const far = Math.max(1, Math.ceil(z - reach));
-    const near = Math.min(rows - 2, Math.floor(z + reach));
-    for (let row = far; row <= near; row++) {
-      for (let col = left; col <= right; col++) {
-        const distance = ((col - x) ** 2 + (row - z) ** 2) / 9;
+  function press(x: number, z: number, radius: number, impulse: number) {
+    const reach = radius * 3;
+    const x0 = Math.max(2, Math.ceil(x - reach));
+    const x1 = Math.min(cols - 3, Math.floor(x + reach));
+    const z0 = Math.max(2, Math.ceil(z - reach));
+    const z1 = Math.min(rows - 3, Math.floor(z + reach));
+    for (let row = z0; row <= z1; row++) {
+      for (let col = x0; col <= x1; col++) {
+        const distance = ((col - x) ** 2 + (row - z) ** 2) / radius ** 2;
         velocity[row * cols + col] += impulse * (distance - 1) * Math.exp(-distance);
       }
     }
+    left = Math.min(left, x0);
+    right = Math.max(right, x1);
+    far = Math.min(far, z0);
+    near = Math.max(near, z1);
+    awake = true;
+  }
+
+  function settle() {
+    for (const field of [height, velocity, acceleration, curvature]) field.fill(0);
+    awake = false;
+    left = cols;
+    right = 0;
+    far = rows;
+    near = 0;
   }
 
   function step(dt: number) {
-    const keep = Math.exp(-drag * dt);
-    const inertia = 1 / (1 + 4 * dispersion);
-    // Dispersion makes each cell's acceleration depend on its neighbors'. The
-    // last step's answer is a close guess, so a few passes settle it.
-    for (let pass = 0; pass < 3; pass++) {
-      for (let row = 1; row < rows - 1; row++) {
-        for (let i = row * cols + 1, end = i + cols - 2; i < end; i++) {
-          const curve =
-            height[i - 1] + height[i + 1] + height[i - cols] + height[i + cols] - 4 * height[i];
+    left = Math.max(2, left - 2);
+    right = Math.min(cols - 3, right + 2);
+    far = Math.max(2, far - 2);
+    near = Math.min(rows - 3, near + 2);
+
+    for (let row = far; row <= near; row++) {
+      for (let i = row * cols + left, end = row * cols + right; i <= end; i++) {
+        curvature[i] =
+          height[i - 1] + height[i + 1] + height[i - cols] + height[i + cols] - 4 * height[i];
+      }
+    }
+    // Each cell's acceleration depends on its neighbors'. The last step's answer
+    // is a close guess, so two over-relaxed passes settle it.
+    const share = 1.4 / (1 + 4 * inertia);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let row = far; row <= near; row++) {
+        for (let i = row * cols + left, end = row * cols + right; i <= end; i++) {
+          const bend =
+            curvature[i - 1] +
+            curvature[i + 1] +
+            curvature[i - cols] +
+            curvature[i + cols] -
+            4 * curvature[i];
           const around =
             acceleration[i - 1] +
             acceleration[i + 1] +
             acceleration[i - cols] +
             acceleration[i + cols];
-          acceleration[i] = (speed * curve + dispersion * around) * inertia;
+          acceleration[i] +=
+            (gravity * curvature[i] - tension * bend + inertia * around) * share -
+            1.4 * acceleration[i];
         }
       }
     }
+    const keep = Math.exp(-drag * dt);
     let peak = 0;
-    for (let row = 1; row < rows - 1; row++) {
-      for (let col = 1, i = row * cols + 1; col < cols - 1; col++, i++) {
-        // Open water has no walls, so waves fade out before the edges.
-        const edge = Math.min(col, row, cols - 1 - col, rows - 1 - row);
-        const calm = edge < 8 ? 1 - 7 * dt * (1 - edge / 8) ** 2 : 1;
+    let [x0, x1, z0, z1] = [cols, 0, rows, 0];
+    for (let row = far; row <= near; row++) {
+      const bank = Math.min(row, rows - 1 - row);
+      for (let col = left, i = row * cols + left; col <= right; col++, i++) {
+        const edge = Math.min(bank, col, cols - 1 - col);
+        const calm = edge < shore ? 1 - 7 * dt * (1 - edge / shore) ** 2 : 1;
         const smoothing =
           velocity[i - 1] +
           velocity[i + 1] +
           velocity[i - cols] +
           velocity[i + cols] -
           4 * velocity[i];
-        velocity[i] =
+        const speed =
           (velocity[i] + (acceleration[i] + viscosity * smoothing) * dt) * keep * calm;
+        velocity[i] = speed;
+        height[i] = (height[i] + speed * dt) * calm;
+        const energy = Math.max(Math.abs(height[i]), Math.abs(speed) * 0.1);
+        if (energy > 0.004) {
+          if (energy > peak) peak = energy;
+          if (col < x0) x0 = col;
+          if (col > x1) x1 = col;
+          if (row < z0) z0 = row;
+          z1 = row;
+        }
       }
     }
-    for (let i = 0; i < height.length; i++) {
-      height[i] += velocity[i] * dt;
-      peak = Math.max(peak, Math.abs(height[i]), Math.abs(velocity[i]) * 0.1);
-    }
+    [left, right, far, near] = [x0, x1, z0, z1];
     return peak;
   }
 
-  function settle() {
-    for (const field of [height, velocity, acceleration]) field.fill(0);
-    awake = false;
-  }
-
   return {
+    height,
+
     /** Flattens the water at once, for the still picture. */
     settle,
 
@@ -98,19 +144,34 @@ export function createRipples() {
         const pace = distance / Math.max(0.004, time - pointer.time);
         // Each stretch of water gets one push, however often the browser reports
         // the pointer. A slow hand barely breaks the surface.
-        const impulse = (Math.min(distance, 40) * 10 * pace) / (pace + 10);
-        const count = Math.ceil(distance);
+        const impulse = (Math.min(distance, 60) * 8 * pace) / (pace + 15);
+        const count = Math.ceil(distance / 2);
         for (let i = 1; i <= count; i++) {
-          press(pointer.x + (dx * i) / count, pointer.z + (dz * i) / count, impulse / count);
+          press(pointer.x + (dx * i) / count, pointer.z + (dz * i) / count, 4, impulse / count);
         }
-        awake ||= count > 0;
       }
       pointer = next;
+    },
+
+    /** Drops a stone into the water. */
+    drop(x: number, y: number) {
+      press(x / cell, rowAt(y), 4, 90);
     },
 
     /** Forgets the pointer so that its next entry doesn't cut across the sea. */
     lift() {
       pointer = undefined;
+    },
+
+    /** How far the water has lifted under the freighter's bow and stern. */
+    sway() {
+      if (!awake) return [0, 0];
+      const middle = Math.round(shipX / cell);
+      return [-1, 1].map((side) => {
+        let sum = 0;
+        for (let i = 1; i <= 12; i++) sum += height[(shore + 2) * cols + middle + side * i];
+        return Math.max(-3, Math.min(3, (sum / 12) * 1.5));
+      });
     },
 
     /** Moves the water on and reports whether there is anything left to draw. */
@@ -121,19 +182,6 @@ export function createRipples() {
       for (let i = 0; i < steps; i++) peak = step(elapsed / steps);
       if (peak < 0.03) settle();
       return awake;
-    },
-
-    /** Copies the slope facing the viewer along one screen row. */
-    facing(y: number, out: Float32Array) {
-      const z = Math.max(1, rowAt(y));
-      const row = Math.min(rows - 3, Math.floor(z));
-      const near = z - row;
-      for (let col = 0, i = row * cols; col < cols; col++, i++) {
-        const back = height[i] - height[i - cols];
-        const middle = height[i + cols] - height[i];
-        const front = height[i + 2 * cols] - height[i + cols];
-        out[col] = (back + middle + (front - back) * near) / 2;
-      }
     },
   };
 }
