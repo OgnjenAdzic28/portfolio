@@ -22,7 +22,7 @@ const siteName = "Ognjen Adzic";
 const shareImage = `${siteUrl}/og-image.jpg?v=blue-hour-name`;
 const shareImageAlt = "Ognjen Adzic";
 const description =
-  "Ognjen Adzic is the founder of ArchiStella, software for fleet purchasing from the first request at sea to the final invoice. He also built Hush, Invokeable and Doorman.";
+  "I'm Ognjen Adzic, co-founder of ArchiStella, where we help fleets buy ship supplies. I also build Invokeable to test AI agents and Hush for computer use.";
 const appStylesHref = appStylesUrl.replace(/\?t=\d+$/, "");
 const documentInit =
   "try{var s=localStorage.getItem('ognjen-theme');var t=s==='dark'||s==='light'?s:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){}";
@@ -45,7 +45,7 @@ export const meta: Route.MetaFunction = () => [
   { name: "author", content: siteName },
   {
     name: "keywords",
-    content: "Ognjen Adzic, ArchiStella, maritime procurement, AI agents, Hush, Invokeable, Doorman",
+    content: "Ognjen Adzic, ArchiStella, maritime procurement, AI agents, Hush, Hush Voice, Invokeable, Doorman",
   },
   { property: "og:title", content: siteName },
   { property: "og:description", content: description },

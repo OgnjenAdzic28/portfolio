@@ -20,23 +20,27 @@ import {
   toHomeWriting,
 } from "@/lib/home-data";
 import { cloudflareEnvContext } from "@/lib/cloudflare-context";
+import { emailHref } from "@/lib/social-links";
 import { featuredShelfItems } from "@/lib/shelf";
 import { getSubstackPosts } from "@/lib/substack.server";
 import { readPrefetchedWriting, watchWriting } from "@/lib/writing-prefetch";
 import type { Route } from "./+types/home";
 
+const hushRepo = "https://github.com/OgnjenAdzic28/hush";
+const hushVoice = `${hushRepo}/tree/main/mac`;
+
 const projects = [
   {
     description:
-      "An agent can read a window, click, type and read it again in 178 ms on my Mac, all in the background.",
-    href: "https://github.com/OgnjenAdzic28/hush",
+      "On my Mac, an agent can read a window, click, type and read it again in 178 ms, all in the background. I built Hush Voice into the Mac app so I can talk to my agents. My Mac transcribes everything locally.",
+    href: hushRepo,
     name: "Hush",
-    tags: ["Agents", "Computer use", "Rust"],
+    tags: ["AI computer use", "Rust", "Swift"],
     year: "2026",
   },
   {
     description:
-      "A git-native rules layer for AI agents. I've landed CLI diagnostics, editor guides, CI fixes and a bunch of tests.",
+      "gnt checks what AI agents are allowed to do. I built gnt doctor and fixed CI timeouts by isolating 79 test files.",
     href: "https://github.com/gnt-ai/gnt",
     name: "gnt",
     tags: ["Core contributor", "Agents", "TypeScript"],
@@ -44,7 +48,7 @@ const projects = [
   },
   {
     description:
-      "A benchmark for agents doing real chores across email, calendar, tasks, memory and approvals.",
+      "30 tests for agent memory, privacy, prompt injection and whether agents ask before acting.",
     href: "https://github.com/OgnjenAdzic28/agent-workflow-benchmark",
     name: "Agent Workflow Benchmark",
     tags: ["Agents", "Evaluation", "TypeScript"],
@@ -52,7 +56,7 @@ const projects = [
   },
   {
     description:
-      "Water, sky, and obstacle segmentation with vessel tracking and radar demos.",
+      "I trained a model to tell sky, water and obstacles apart, then added vessel tracking and simulated radar.",
     href: "https://github.com/OgnjenAdzic28/maritime-perception-mvp",
     name: "Maritime Perception MVP",
     tags: ["Computer vision", "PyTorch", "Maritime"],
@@ -60,7 +64,7 @@ const projects = [
   },
   {
     description:
-      "KITTI verification, YOLO detection, sparse LiDAR depth, tracking, and BEV replay.",
+      "I combined YOLO and LiDAR to track objects in KITTI driving footage and wrote a Rust parser for replays.",
     href: "https://github.com/OgnjenAdzic28/autonomous-perception-lab",
     name: "Autonomous Perception Lab",
     tags: ["Autonomy", "LiDAR", "Tracking"],
@@ -158,6 +162,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <p className="hero-kicker">
             <CharacterSwapText text="Founder, developer, allegedly a writer." />
           </p>
+          <p className="hero-contact">
+            <AudioLink className="editorial-link" href={emailHref}>
+              Email me
+            </AudioLink>
+            <AudioLink
+              className="editorial-link"
+              href="/Ognjen_Adzic_Resume.pdf"
+              rel="noreferrer"
+              target="_blank"
+            >
+              My CV
+            </AudioLink>
+          </p>
         </header>
 
         <div className="prose-stack">
@@ -170,9 +187,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               product="archistella"
             />
             , one place for everything a fleet buys. A crew member can snap a
-            photo of a broken part at sea. Our agent finds suppliers who can
-            reach the ship in time and checks the bill against what actually
-            made it on board.{" "}
+            photo of a broken part at sea. Our agent finds suppliers at the next
+            port and compares their quotes. The cheapest one is no good if the
+            ship leaves before the part gets there. The buyer approves the order
+            and our agent checks the bill against what actually made it on board.{" "}
             <AudioLink
               className="editorial-link"
               href="https://archistella.app/demo"
@@ -206,6 +224,52 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             .
           </p>
           <p className="reveal" style={revealStyle(6)}>
+            I&apos;m also building{" "}
+            <ProductMention
+              href="https://invokeable.com"
+              icon="/invokeable-icon.svg"
+              label="Invokeable"
+              product="invokeable"
+            />{" "}
+            to test what AI agents actually do in your app. Say an agent
+            retries a refund and ends up paying someone twice. Invokeable
+            catches that, proposes a fix and runs the same test again.
+          </p>
+          <p className="reveal" style={revealStyle(7)}>
+            I built{" "}
+            <ProductMention
+              href={hushRepo}
+              icon="/hush-icon.svg"
+              label="Hush"
+              product="hush"
+            />{" "}
+            so my AI agents and I could use the same computer at the same time.
+            I&apos;ve had 10 agents working in 10 apps on one Mac and still had
+            my mouse to myself. Hush was the{" "}
+            <AudioLink
+              className="editorial-link"
+              href={`${hushRepo}/blob/main/docs/comparison.md`}
+            >
+              fastest of the five computer use tools I tested
+            </AudioLink>
+            . I added{" "}
+            <AudioLink className="editorial-link" href={hushVoice}>
+              Hush Voice
+            </AudioLink>{" "}
+            so I can just say “Codex, check my mail” while Claude reads my notes.
+          </p>
+          <p className="reveal" style={revealStyle(8)}>
+            I also made{" "}
+            <ProductMention
+              href="https://usedoorman.app"
+              icon="/doorman-icon.webp"
+              label="Doorman"
+              product="doorman"
+            />{" "}
+            because my agents kept opening windows on top of whatever I was
+            typing.
+          </p>
+          <p className="reveal" style={revealStyle(9)}>
             Between the two versions of ArchiStella, I co-founded{" "}
             <ProductMention
               icon="/pingless-icon.webp"
@@ -218,33 +282,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               label="PennyOne"
               product="pennyone"
             />
-            , an email and scheduling assistant.
+            , a proactive email and scheduling assistant. It would notice I owed
+            someone a reply and draft it before I asked.
           </p>
-          <p className="reveal" style={revealStyle(7)}>
-            I also built{" "}
-            <ProductMention
-              href="https://github.com/OgnjenAdzic28/hush"
-              icon="/hush-icon.svg"
-              label="Hush"
-              product="hush"
-            />{" "}
-            so my agents can use my computer while I&apos;m working,{" "}
-            <ProductMention
-              href="https://invokeable.com"
-              icon="/invokeable-icon.svg"
-              label="Invokeable"
-              product="invokeable"
-            />{" "}
-            to test what they actually get done, and{" "}
-            <ProductMention
-              href="https://usedoorman.app"
-              icon="/doorman-icon.webp"
-              label="Doorman"
-              product="doorman"
-            />{" "}
-            to stop their windows from stealing focus while I type.
-          </p>
-          <p className="reveal" style={revealStyle(8)}>
+          <p className="reveal" style={revealStyle(10)}>
             I&apos;m on{" "}
             <AudioLink
               className="editorial-link"
@@ -290,17 +331,48 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             >
               Substack
             </AudioLink>
-            . You can also read{" "}
+            .
+          </p>
+        </div>
+      </section>
+
+      <section className="editorial-section" id="work" ref={homeDataTriggerRef}>
+        <header className="section-heading section-heading-with-link">
+          <span>
+            <h2>Open source</h2>
+            <p>
+              Stuff you can actually read and run. Most of it I built, some of
+              it I help out with.
+            </p>
+          </span>
+          <SectionViewAll external href="https://github.com/OgnjenAdzic28">
+            View all on GitHub
+          </SectionViewAll>
+        </header>
+
+        <div className="wide-bleed project-grid">
+          {projects.map((project) => (
             <AudioLink
-              className="editorial-link"
-              href="/Ognjen_Adzic_Resume.pdf"
+              className="editorial-card project-card"
+              href={project.href}
+              key={project.name}
               rel="noreferrer"
               target="_blank"
             >
-              my CV
+              <span className="card-copy">
+                <span className="card-title">{project.name}</span>
+                <span className="card-description">{project.description}</span>
+              </span>
+              <span className="card-meta">
+                <span className="card-year">{project.year}</span>
+                <span className="project-tags">
+                  {project.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </span>
+              </span>
             </AudioLink>
-            .
-          </p>
+          ))}
         </div>
       </section>
 
@@ -353,46 +425,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </section>
         </>
       ) : null}
-
-      <section className="editorial-section" id="work" ref={homeDataTriggerRef}>
-        <header className="section-heading section-heading-with-link">
-          <span>
-            <h2>On GitHub</h2>
-            <p>
-              Stuff you can actually read and run. Most of it I built, some of
-              it I help out with.
-            </p>
-          </span>
-          <SectionViewAll external href="https://github.com/OgnjenAdzic28">
-            View all on GitHub
-          </SectionViewAll>
-        </header>
-
-        <div className="wide-bleed project-grid">
-          {projects.map((project) => (
-            <AudioLink
-              className="editorial-card project-card"
-              href={project.href}
-              key={project.name}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <span className="card-copy">
-                <span className="card-title">{project.name}</span>
-                <span className="card-description">{project.description}</span>
-              </span>
-              <span className="card-meta">
-                <span className="card-year">{project.year}</span>
-                <span className="project-tags">
-                  {project.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </span>
-              </span>
-            </AudioLink>
-          ))}
-        </div>
-      </section>
 
       <Suspense
         fallback={
