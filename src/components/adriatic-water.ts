@@ -1,5 +1,5 @@
 import { cell, cols, createRipples, perspective, rows } from "./adriatic-ripples";
-import { depth, lamps, seededRandom, swellPhase, width } from "./adriatic-scene";
+import { depth, lamps, seededRandom, shipX, swellPhase, width } from "./adriatic-scene";
 
 // A seamless wind-driven surface. Build its spectrum once so each frame only
 // has to sample the passing swells, not generate new noise for every pixel.
@@ -45,6 +45,7 @@ uniform vec3 drift; // How far each band of wind waves has traveled.
 uniform float phase;
 uniform vec2 lights;
 uniform bool disturbed;
+uniform bool lit;
 out vec4 color;
 
 float wind(float x, float z) {
@@ -89,6 +90,24 @@ void main() {
   float specular = max(0.0, slope + chop * 0.45 - 0.39);
   float luma = (slope + specular * specular * 1.9) * contrast;
   float blue = 28.0 + 5.0 * west - 15.0 * d + luma;
+  if (!lit) {
+    // Daylight reaches into the water, and the low haze pales it far out.
+    vec3 sea = mix(vec3(126, 174, 200), vec3(48, 122, 164), 1.0 - exp(-y / 34.0));
+    sea = mix(sea, vec3(30, 118, 150), d) + luma * vec3(1.5, 1.5, 1.3);
+    // The sun is high in the west, so its glitter is widest on that side.
+    float path = (x - 600.0) / 520.0;
+    float sparkle = smoothstep(0.6, 1.45, slope + chop * 0.5);
+    // Small facets break the glare up, so a steep wake glitters too.
+    sparkle *= clamp(0.55 + chop * 1.3 + wavelets * 0.8, 0.12, 1.0);
+    sparkle *= (0.2 + 0.8 * exp(-path * path)) * contrast / 13.0;
+    sea = mix(sea, vec3(250, 251, 247), min(sparkle, 0.92));
+    sea += glow * vec3(60, 58, 52);
+    // The hull darkens the water it sits in.
+    float under = smoothstep(116.0, 92.0, abs(x - ${shipX}.0 + wavelets * 9.0));
+    sea = mix(sea, vec3(38, 74, 98), under * 0.75 * exp(-y / 13.0));
+    color = vec4(sea / 255.0, 1);
+    return;
+  }
   // Only crests facing the viewer catch the bow and mast lights.
   float light = 0.0;
   if (x > 1340.0 && x < 1640.0) {
@@ -153,6 +172,7 @@ export function createWater(canvas: HTMLCanvasElement) {
   const phase = uniform("phase");
   const lamplight = uniform("lights");
   const stirred = uniform("disturbed");
+  const lamplit = uniform("lit");
   gl.uniform1i(uniform("ripples"), 1);
   gl.enable(gl.SCISSOR_TEST);
 
@@ -168,7 +188,7 @@ export function createWater(canvas: HTMLCanvasElement) {
   return {
     ...ripples,
 
-    draw(time: number, lights: number[], left: number, right: number) {
+    draw(time: number, lights: number[], lit: boolean, left: number, right: number) {
       // A tab that was hidden resumes where it left off instead of catching up.
       const disturbed = ripples.advance(Math.min(Math.max(time - last, 0), 0.05));
       last = time;
@@ -183,6 +203,7 @@ export function createWater(canvas: HTMLCanvasElement) {
       gl.uniform1f(phase, swellPhase(0, time) % (Math.PI * 2));
       gl.uniform2f(lamplight, lights[0], lights[1]);
       gl.uniform1i(stirred, Number(disturbed));
+      gl.uniform1i(lamplit, Number(lit));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };
