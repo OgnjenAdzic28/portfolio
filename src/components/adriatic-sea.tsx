@@ -21,18 +21,29 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     let left = 0;
     let right = width;
 
-    const spot = (event: PointerEvent) =>
+    let touched = false;
+
+    const spot = (event: MouseEvent) =>
       [
         (event.offsetX / canvas.clientWidth) * width,
         (event.offsetY / canvas.clientHeight) * depth,
       ] as const;
     const stir = (event: PointerEvent) => {
-      if (!visible || reducedMotion.matches) return;
+      if (!visible || reducedMotion.matches || event.pointerType === "touch") return;
       water?.stir(...spot(event), event.timeStamp / 1000);
     };
-    const splash = (event: PointerEvent) => {
+    const splash = (event: MouseEvent) => {
       if (!visible || reducedMotion.matches || event.button !== 0) return;
       water?.drop(...spot(event));
+    };
+    const press = (event: PointerEvent) => {
+      touched = event.pointerType === "touch";
+      if (!touched) splash(event);
+    };
+    // A finger landing on the water may be starting a scroll. Only a tap ends in
+    // a click, so touch waits for that.
+    const tap = (event: MouseEvent) => {
+      if (touched) splash(event);
     };
     const lift = () => water?.lift();
 
@@ -101,7 +112,8 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     resize.observe(document.documentElement);
     observer.observe(canvas);
     canvas.addEventListener("pointermove", stir, { passive: true });
-    canvas.addEventListener("pointerdown", splash, { passive: true });
+    canvas.addEventListener("pointerdown", press, { passive: true });
+    canvas.addEventListener("click", tap);
     canvas.addEventListener("pointerleave", lift);
     canvas.addEventListener("webglcontextlost", lose);
     canvas.addEventListener("webglcontextrestored", restore);
@@ -112,7 +124,8 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       observer.disconnect();
       resize.disconnect();
       canvas.removeEventListener("pointermove", stir);
-      canvas.removeEventListener("pointerdown", splash);
+      canvas.removeEventListener("pointerdown", press);
+      canvas.removeEventListener("click", tap);
       canvas.removeEventListener("pointerleave", lift);
       canvas.removeEventListener("webglcontextlost", lose);
       canvas.removeEventListener("webglcontextrestored", restore);

@@ -3513,6 +3513,7 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   bottom: 0;
   height: calc(100% * 290 / 724);
   background: linear-gradient(#1c2646, #041834 40%, #000f23);
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
