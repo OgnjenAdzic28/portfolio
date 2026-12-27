@@ -11,7 +11,6 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     if (!canvas || !context) return;
 
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const wake = { x: 0, y: 0, time: -Infinity };
     let visible = false;
     let frame = 0;
     let water: ReturnType<typeof createWater> | undefined;
@@ -22,11 +21,10 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     const stir = (event: PointerEvent) => {
       if (!visible || reducedMotion.matches) return;
       const y = (event.offsetY / canvas.clientHeight) * canvas.height - horizon;
-      if (y < 0) return;
-      wake.x = (event.offsetX / canvas.clientWidth) * width;
-      wake.y = y;
-      wake.time = performance.now() / 1000;
+      if (y < 0) water?.lift();
+      else water?.stir((event.offsetX / canvas.clientWidth) * width, y, event.timeStamp / 1000);
     };
+    const lift = () => water?.lift();
 
     const animate = (now: number) => {
       if (!water) {
@@ -43,7 +41,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
         context.putImageData(patch, 1370, 340);
         paintShip(context, time, lights);
       }
-      context.drawImage(water(time, lights, wake, left, right), 0, horizon, width, depth);
+      context.drawImage(water.draw(time, lights, left, right), 0, horizon, width, depth);
       if (!reducedMotion.matches) frame = requestAnimationFrame(animate);
     };
 
@@ -51,7 +49,6 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       cancelAnimationFrame(frame);
       if (visible && !document.hidden) {
         if (reducedMotion.matches) {
-          wake.time = -Infinity;
           animate(0);
         } else {
           frame = requestAnimationFrame(animate);
@@ -74,6 +71,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     resize.observe(document.documentElement);
     observer.observe(canvas);
     canvas.addEventListener("pointermove", stir, { passive: true });
+    canvas.addEventListener("pointerleave", lift);
     document.addEventListener("visibilitychange", sync);
     reducedMotion.addEventListener("change", sync);
     return () => {
@@ -81,6 +79,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       observer.disconnect();
       resize.disconnect();
       canvas.removeEventListener("pointermove", stir);
+      canvas.removeEventListener("pointerleave", lift);
       document.removeEventListener("visibilitychange", sync);
       reducedMotion.removeEventListener("change", sync);
     };

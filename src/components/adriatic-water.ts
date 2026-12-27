@@ -1,3 +1,4 @@
+import { cell, cols, createRipples } from "./adriatic-ripples";
 import { depth, lamps, seededRandom, swellPhase, width } from "./adriatic-scene";
 
 // A seamless wind-driven surface. Build its spectrum once so each frame only
@@ -28,8 +29,6 @@ function surface() {
   return field;
 }
 
-export type Wake = { x: number; y: number; time: number };
-
 let waves: Float32Array | undefined;
 export function createWater() {
   const field = (waves ??= surface());
@@ -43,17 +42,22 @@ export function createWater() {
   const frame = brush.createImageData(sea.width, depth);
   const pixels = frame.data;
 
+  const ripples = createRipples();
+  const facing = new Float32Array(cols);
+  let last = 0;
+
   function sample(x: number, z: number) {
     const row = Math.floor(z);
     const index = (row & mask) * size + (x & mask);
     return field[index] + (field[(index + size) & (field.length - 1)] - field[index]) * (z - row);
   }
 
-  return (time: number, lights: number[], wake: Wake, left: number, right: number) => {
+  function draw(time: number, lights: number[], left: number, right: number) {
     const start = Math.max(0, Math.floor(left / step) - 1);
     const end = Math.min(sea.width, Math.ceil(right / step) + 1);
-    const age = time - wake.time;
-    const energy = Math.max(0, 1 - age / 1.5);
+    // A tab that was hidden resumes where it left off instead of catching up.
+    const disturbed = ripples.advance(Math.min(Math.max(time - last, 0), 0.05));
+    last = time;
     for (let y = 0; y < depth; y++) {
       // Compress wavelengths and apparent travel near the horizon.
       const d = y / depth;
@@ -63,24 +67,26 @@ export function createWater() {
       const contrast = (1 - Math.exp(-y / 25)) * 10 + 3;
       const beam = 5 + d * 16;
       const brightness = 230 * Math.exp(-3.1 * d);
-      const dy = (y - wake.y) / 34;
+      if (disturbed) ripples.facing(y, facing);
       let p = (y * sea.width + start) * 4;
       for (let x = start * step; x < end * step; x += step) {
         const u = (x - width / 2) * scale + 4000;
         const swell = sample(u, distance - time * 40);
-        const ripples = sample(u * 2.65, distance * 2.1 + time * 42 + swell * 37 + 256);
-        const chop = sample(u * 6.2, distance * 4.3 - time * 62 + ripples * 35);
-        const crest = Math.sin(
-          swellPhase(x, time) + distance * 0.11 + swell * 4.2 + ripples * 0.92,
-        );
-        let slope = crest * 0.5 + swell * 0.8 + ripples * 0.64 + chop * 0.48;
-        if (energy > 0 && Math.abs(x - wake.x) < 210) {
-          const dx = (x - wake.x) / 95;
-          const radius = Math.sqrt(dx * dx + dy * dy);
-          slope +=
-            (energy * Math.sin(radius * 15 - age * 10) * 0.3) /
-            (1 + radius * radius * radius * radius);
+        const wavelets = sample(u * 2.65, distance * 2.1 + time * 42 + swell * 37 + 256);
+        const chop = sample(u * 6.2, distance * 4.3 - time * 62 + wavelets * 35);
+        let wake = 0;
+        if (disturbed) {
+          const col = Math.floor(x / cell);
+          const tilt = facing[col] + (facing[col + 1] - facing[col]) * (x / cell - col);
+          // Steep water breaks into chop, so a fresh wake can't outshine the swells.
+          wake = (tilt * 5) / (1 + Math.abs(tilt) * 3);
         }
+        const crest = Math.sin(
+          swellPhase(x, time) + distance * 0.11 + swell * 4.2 + wavelets * 0.92,
+        );
+        // Wind ripples roughen the wake, which breaks its glints up like the rest.
+        const slope =
+          crest * 0.5 + swell * 0.8 + wavelets * 0.64 + chop * 0.48 + wake * (1 + wavelets);
         const west = 1 - x / width;
         const specular = Math.max(0, slope + chop * 0.45 - 0.39);
         const luma = (slope + specular * specular * 1.9) * contrast;
@@ -89,7 +95,7 @@ export function createWater() {
         let light = 0;
         if (x > 1340 && x < 1640) {
           const i = x < 1487 ? 0 : 1;
-          const dx = (x - lamps[i]) / beam + ripples * 1.9 + swell;
+          const dx = (x - lamps[i]) / beam + wavelets * 1.9 + swell;
           const flash = Math.max(0, 1 - Math.abs(slope - 0.28) * 3);
           light =
             (brightness * lights[i] * (0.09 + 1.8 * flash * flash * flash)) /
@@ -103,5 +109,7 @@ export function createWater() {
     }
     brush.putImageData(frame, 0, 0, start, 0, end - start, depth);
     return sea;
-  };
+  }
+
+  return { draw, stir: ripples.stir, lift: ripples.lift };
 }
