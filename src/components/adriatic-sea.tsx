@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { day, dusk } from "./adriatic-palette";
 import { depth, horizon, lampPower, overlap, paintCoast, paintShip, width } from "./adriatic-scene";
 import { createWater } from "./adriatic-water";
 
@@ -18,6 +19,9 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     let water: ReturnType<typeof createWater>;
     let started = false;
     let patch: ImageData | undefined;
+    const root = document.documentElement;
+    const timeOfDay = () => (root.dataset.theme === "dark" ? dusk : day);
+    let palette = timeOfDay();
     let left = 0;
     let right = width;
 
@@ -66,16 +70,16 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
 
       const time = now / 1000;
       const lights = lampPower(time);
-      water?.draw(time, lights, left, right);
+      water?.draw(time, lights, palette.lit, left, right);
       if (coast) {
         // Only the small patch behind the ship needs repainting above the sea.
         if (patch) {
           coast.putImageData(patch, 1370, 340);
         } else {
-          paintCoast(coast);
+          paintCoast(coast, palette);
           patch = coast.getImageData(1370, 340, 250, horizon + overlap - 340);
         }
-        paintShip(coast, time, lights, water?.sway());
+        paintShip(coast, palette, time, lights, water?.sway());
       }
     };
 
@@ -96,6 +100,12 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       started = false;
       sync();
     };
+    const theme = new MutationObserver(() => {
+      if (palette === timeOfDay()) return;
+      palette = timeOfDay();
+      patch = undefined;
+      sync();
+    });
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
@@ -109,8 +119,9 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
       sync();
     });
     resize.observe(canvas);
-    resize.observe(document.documentElement);
+    resize.observe(root);
     observer.observe(canvas);
+    theme.observe(root, { attributeFilter: ["data-theme"] });
     canvas.addEventListener("pointermove", stir, { passive: true });
     canvas.addEventListener("pointerdown", press, { passive: true });
     canvas.addEventListener("click", tap);
@@ -122,6 +133,7 @@ export function AdriaticSea({ footer = false }: { footer?: boolean }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      theme.disconnect();
       resize.disconnect();
       canvas.removeEventListener("pointermove", stir);
       canvas.removeEventListener("pointerdown", press);

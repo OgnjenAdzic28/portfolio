@@ -3512,8 +3512,12 @@ html[data-theme="dark"] .theme-toggle-icon-light {
   top: auto;
   bottom: 0;
   height: calc(100% * 290 / 724);
-  background: linear-gradient(#1c2646, #041834 40%, #000f23);
+  background: linear-gradient(#7eaec8, #307aa4 40%, #1e7696);
   -webkit-tap-highlight-color: transparent;
+}
+
+html[data-theme="dark"] .adriatic-frame .adriatic-water {
+  background: linear-gradient(#1c2646, #041834 40%, #000f23);
 }
 
 @media (prefers-reduced-motion: no-preference) {

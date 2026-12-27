@@ -4,7 +4,7 @@ I'm Ognjen Adzic. I'm building [ArchiStella](https://archistella.app) to help cr
 
 This repository contains the source for my portfolio and writing.
 
-I built the [Adriatic scene](src/components/adriatic-sea.tsx) with Canvas. The [coast and ship](src/components/adriatic-scene.ts) are painted in code, the [water](src/components/adriatic-water.ts) is a WebGL shader, and the [waves your pointer makes](src/components/adriatic-ripples.ts) are simulated. The animation pauses when it scrolls out of view and stays still if you prefer reduced motion.
+I built the [Adriatic scene](src/components/adriatic-sea.tsx) with Canvas. It's daytime in light mode and dusk in dark mode. The [coast and ship](src/components/adriatic-scene.ts) are painted in code, the [water](src/components/adriatic-water.ts) is a WebGL shader, and the [waves your pointer makes](src/components/adriatic-ripples.ts) are simulated. The animation pauses when it scrolls out of view and stays still if you prefer reduced motion.
 
 [Writing](https://ognjenadzic.com/writing) · [GitHub](https://github.com/OgnjenAdzic28) · [LinkedIn](https://www.linkedin.com/in/ognjenadzic) · [X](https://x.com/OgnjenAdzic)
 

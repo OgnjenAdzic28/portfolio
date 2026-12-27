@@ -1,3 +1,5 @@
+import type { Palette, Stop } from "./adriatic-palette";
+
 // Coordinates are shared by the coastline, ship and wave field, before the
 // responsive crop. The distant waterline is the origin for the moving parts.
 export const width = 2172;
@@ -27,7 +29,6 @@ export function seededRandom(seed: number) {
 }
 
 type Brush = CanvasRenderingContext2D;
-type Stop = [number, string];
 
 function gradient(ctx: Brush, stops: Stop[], horizontal = false) {
   const fill = ctx.createLinearGradient(0, 0, horizontal ? width : 0, horizontal ? 0 : horizon);
@@ -35,15 +36,43 @@ function gradient(ctx: Brush, stops: Stop[], horizontal = false) {
   return fill;
 }
 
-export function paintCoast(ctx: Brush) {
+// Thin high cloud, smeared along the wind. It thins out above the mountains.
+function clouds() {
+  const columns = 362;
+  const lines = 72;
+  const random = seededRandom(311);
+  const canvas = document.createElement("canvas");
+  canvas.width = columns;
+  canvas.height = lines;
+  const ctx = canvas.getContext("2d")!;
+  const image = ctx.createImageData(columns, lines);
+  const field = new Float32Array(columns * lines);
+  for (let scale = 32; scale >= 2; scale /= 2) {
+    const across = Math.ceil(columns / scale / 3) + 2;
+    const grid = Array.from({ length: across * (lines / scale + 2) }, random);
+    for (let i = 0; i < field.length; i++) {
+      const x = (i % columns) / scale / 3;
+      const y = Math.floor(i / columns) / scale;
+      const a = Math.floor(y) * across + Math.floor(x);
+      const u = (x % 1) ** 2 * (3 - 2 * (x % 1));
+      const v = (y % 1) ** 2 * (3 - 2 * (y % 1));
+      const top = grid[a] + (grid[a + 1] - grid[a]) * u;
+      const bottom = grid[a + across] + (grid[a + across + 1] - grid[a + across]) * u;
+      field[i] += ((top + (bottom - top) * v) * scale) / 62;
+    }
+  }
+  for (let i = 0; i < field.length; i++) {
+    const height = Math.floor(i / columns) / lines;
+    const cover = Math.max(0, field[i] - 0.47) * 3.4;
+    image.data.set([255, 253, 250, 215 * Math.min(1, cover) * Math.sin(Math.PI * height)], i * 4);
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
+export function paintCoast(ctx: Brush, palette: Palette) {
   const random = seededRandom(97);
-  ctx.fillStyle = gradient(ctx, [
-    [0, "#294b81"],
-    [0.33, "#506393"],
-    [0.55, "#6a6991"],
-    [0.78, "#8d6881"],
-    [1, "#475375"],
-  ]);
+  ctx.fillStyle = gradient(ctx, palette.sky);
   ctx.fillRect(0, 0, width, horizon);
 
   // Fade the warm western sky into blue with an elliptical falloff.
@@ -51,19 +80,7 @@ export function paintCoast(ctx: Brush) {
   west.width = width;
   west.height = horizon;
   const sky = west.getContext("2d")!;
-  sky.fillStyle = gradient(sky, [
-    [0, "#495e94"],
-    [0.17, "#606b9e"],
-    [0.35, "#847ba6"],
-    [0.52, "#ae86a0"],
-    [0.64, "#d48b8f"],
-    [0.74, "#f78b77"],
-    [0.81, "#ff8767"],
-    [0.86, "#fc775e"],
-    [0.9, "#db6968"],
-    [0.94, "#a66274"],
-    [1, "#695c76"],
-  ]);
+  sky.fillStyle = gradient(sky, palette.west);
   sky.fillRect(0, 0, width, horizon);
   sky.globalCompositeOperation = "destination-in";
   sky.fillStyle = gradient(
@@ -79,6 +96,7 @@ export function paintCoast(ctx: Brush) {
   );
   sky.fillRect(0, 0, width, horizon);
   ctx.drawImage(west, 0, 0);
+  if (palette.cloudy) ctx.drawImage(clouds(), 0, 0, width, horizon);
 
   // Roughen each ridge at successively smaller scales without changing its peaks.
   function ridge(color: Stop[], points: [number, number][]) {
@@ -105,11 +123,7 @@ export function paintCoast(ctx: Brush) {
   }
 
   ridge(
-    [
-      [0.32, "#89627b"],
-      [0.5, "#595777"],
-      [0.7, "#394c72"],
-    ],
+    palette.ridges[0],
     [
       [630, 434],
       [726, 389],
@@ -127,11 +141,7 @@ export function paintCoast(ctx: Brush) {
     ],
   );
   ridge(
-    [
-      [0.47, "#595675"],
-      [0.65, "#3a4b71"],
-      [0.86, "#293f66"],
-    ],
+    palette.ridges[1],
     [
       [960, 434],
       [1100, 380],
@@ -152,13 +162,7 @@ export function paintCoast(ctx: Brush) {
     ],
   );
   ridge(
-    [
-      [0.18, "#735975"],
-      [0.34, "#775c78"],
-      [0.52, "#2e4268"],
-      [0.68, "#263c62"],
-      [0.93, "#102d54"],
-    ],
+    palette.ridges[2],
     [
       [394, 434],
       [459, 419],
@@ -196,13 +200,7 @@ export function paintCoast(ctx: Brush) {
     ],
   );
   ridge(
-    [
-      [0.36, "#574e6d"],
-      [0.48, "#304367"],
-      [0.6, "#273b60"],
-      [0.79, "#142f54"],
-      [1, "#041e3e"],
-    ],
+    palette.ridges[3],
     [
       [767, 434],
       [857, 416],
@@ -225,21 +223,10 @@ export function paintCoast(ctx: Brush) {
       [width, 224],
     ],
   );
-  ctx.fillStyle = gradient(ctx, [
-    [0.75, "#ae91ac00"],
-    [0.91, "#ae91ac12"],
-    [1, "#c09bb33a"],
-  ]);
+  ctx.fillStyle = gradient(ctx, palette.haze);
   ctx.fillRect(0, 0, width, horizon);
 
-  ctx.fillStyle = gradient(
-    ctx,
-    [
-      [0, "#282e4b"],
-      [1, "#041c46"],
-    ],
-    true,
-  );
+  ctx.fillStyle = gradient(ctx, palette.waterline, true);
   ctx.fillRect(0, horizon, width, overlap);
 
   // Fine fixed grain breaks up gradient bands without sparkling between frames.
@@ -263,7 +250,13 @@ export function paintCoast(ctx: Brush) {
 const hull = "M-108 -21 L-61 -18 L64 -17 L108 -18 L107 -6 Q105 2 93 5 H-105 V-3 H-98 Z";
 const bridge = "M61 -16 V-40 H58 V-43 H81 L88 -35 L90 -29 H101 V-16 Z";
 
-export function paintShip(ctx: Brush, time: number, lights: number[], wake = [0, 0]) {
+export function paintShip(
+  ctx: Brush,
+  { ship, lit }: Palette,
+  time: number,
+  lights: number[],
+  wake = [0, 0],
+) {
   // The hull follows the long swell with a slight lag, filtering out chop. Waves
   // from the pointer rock it once they arrive.
   const bow = Math.sin(swellPhase(shipX - 90, time - 0.3)) + wake[0];
@@ -274,9 +267,9 @@ export function paintShip(ctx: Brush, time: number, lights: number[], wake = [0,
   ctx.translate(shipX, horizon + lift);
   ctx.rotate(pitch);
 
-  ctx.fillStyle = "#192d48";
+  ctx.fillStyle = ship.bridge;
   ctx.fill(new Path2D(bridge));
-  ctx.fillStyle = "#07172e";
+  ctx.fillStyle = ship.masts;
   ctx.fillRect(81, -50, 7, 20);
   ctx.fillRect(59, -45, 23, 4);
   ctx.fillRect(74.5, -58, 1.4, 16);
@@ -288,20 +281,21 @@ export function paintShip(ctx: Brush, time: number, lights: number[], wake = [0,
   for (let i = 0; i < 8; i++) {
     const x = -67 + 16.5 * i;
     const top = [-26, -26, -30, -30, -23, -30, -29, -29][i];
-    ctx.fillStyle = i === 0 ? "#442834" : "#09192f";
+    const [edge, face] = ship.containers[i];
+    ctx.fillStyle = edge;
     ctx.fillRect(x, top, 16, -top - 13);
-    ctx.fillStyle = "#040f23";
+    ctx.fillStyle = face;
     ctx.fillRect(x + 2, top + 1, 14, -top - 14);
-    ctx.fillStyle = "#26314a52";
+    ctx.fillStyle = ship.ribs;
     for (let j = 3; j < 16; j += 3) ctx.fillRect(x + j, top, 0.65, -top - 17);
   }
-  ctx.fillStyle = "#041329";
+  ctx.fillStyle = ship.hull;
   ctx.fill(new Path2D(hull));
-  ctx.fillStyle = "#081b34";
+  ctx.fillStyle = ship.stripe;
   ctx.fillRect(-97, -7, 202, 4);
-  ctx.fillStyle = "#030f21";
+  ctx.fillStyle = ship.keel;
   ctx.fillRect(-98, -3, 198, 8);
-  ctx.fillStyle = "#795040";
+  ctx.fillStyle = ship.rail;
   for (const x of [-80, -59, -37, -11, 12, 34, 50]) ctx.fillRect(x, -16, 1.5, 1.3);
 
   function light(x: number, y: number, radius: number, power: number) {
@@ -317,11 +311,18 @@ export function paintShip(ctx: Brush, time: number, lights: number[], wake = [0,
     ctx.fillRect(x - 1, y - 1, 2, 2);
   }
 
-  for (const x of [63, 68, 73, 79]) light(x, -43, 7, 0.92);
-  for (const x of [66, 72, 77, 85, 96, 102]) light(x, -19, 6, 0.81);
-  light(81, -27, 10, 0.99);
-  light(-81, -20, 8, 0.8);
-  light(lamps[0] - shipX, -35, 23, lights[0]);
-  light(lamps[1] - shipX, -58, 19, lights[1]);
+  if (lit) {
+    for (const x of [63, 68, 73, 79]) light(x, -43, 7, 0.92);
+    for (const x of [66, 72, 77, 85, 96, 102]) light(x, -19, 6, 0.81);
+    light(81, -27, 10, 0.99);
+    light(-81, -20, 8, 0.8);
+    light(lamps[0] - shipX, -35, 23, lights[0]);
+    light(lamps[1] - shipX, -58, 19, lights[1]);
+  } else {
+    // By day the bridge shows its windows instead.
+    ctx.fillStyle = ship.windows;
+    ctx.fillRect(60, -38.5, 20, 2);
+    for (const y of [-31, -25]) for (let x = 63; x < 86; x += 5) ctx.fillRect(x, y, 2, 1.6);
+  }
   ctx.restore();
 }
